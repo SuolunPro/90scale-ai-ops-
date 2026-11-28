@@ -1,48 +1,44 @@
 {
-  "at": "2026-11-28T21:30:30Z",
+  "at": "2026-11-28T22:30:24Z",
   "verdict": "FAIL",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "只读诊断显示正式生产仓库 SuolunPro/suolunpro.github.io 的 sources 检查为 FAIL，但证据仅有一条汇总性说明，未提供逐场快照、缺失/陈旧/身份冲突的具体分类，也未给出同销售日公开 main 与正式站产物对照。端点可达性不能证明数据时效，运行成功与派发请求仅为过程。当前无法确认根因，sale_state 为 UNKNOWN，故整体按 FAIL 上报但根因记为 UNKNOWN。",
+    "summary": "只读诊断仅收到 sources 一项 FAIL，且其 detail 为通用说明，未给出逐场快照、采集时间差、身份冲突或缺失清单；sale_state 为 UNKNOWN。按规则 HTTP 可达不等于数据有效，但现有证据不足以确认生产故障根因，故整体结论维持 FAIL 但根因判定为 UNKNOWN，需只读复核。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：sources 检查 FAIL 的具体成因未确认",
-        "evidence": "checks[id=sources].status=FAIL，detail 仅说明“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准”，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-11-28T17:34:45.932586+00:00；未附逐场快照，无法区分缺失、陈旧或身份冲突。"
-      },
-      {
-        "cause": "UNKNOWN：销售日状态未确认，无法判断是否处于在售窗口",
-        "evidence": "verdict=FAIL，sale_state=UNKNOWN，beijing_time=2026-11-29 05:30:15；缺少同销售日公开 main 与正式站产物证据，无法确认是否应触发在售与防重闸门。"
+        "cause": "UNKNOWN：sources 检查 FAIL 的具体成因未确认（缺失、陈旧或身份冲突均无法从现有证据区分）",
+        "evidence": "checks[sources].status=FAIL，detail 仅为“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。”，未附逐场快照差异；checked_at=2026-11-28T17:34:45Z 与 beijing_time=2026-11-29 06:30:11 之间存在约 5 小时采集间隔，无法据此判定陈旧阈值"
       }
     ],
-    "customer_impact": "UNKNOWN：sources 检查 FAIL 表明正式快照统计可能存在数据时效或完整性问题，但缺少逐场快照与产物对照，无法确认受影响场次范围、是否在售及对会员可见数据的具体影响。端点 HTTP 可达不代表数据可用。",
+    "customer_impact": "UNKNOWN：sale_state 为 UNKNOWN，且无逐场快照证据说明哪些场次缺失或陈旧，无法确认是否影响在售展示或会员可见数据；不排除仅诊断侧证据不足。",
     "escalate": false,
     "readonly_review_items": [
-      "复核 https://suolunpro.github.io/data/engine4/latest.json 对应采集批次的逐场快照，按缺失、陈旧、身份冲突三类分别计数并标注场次 ID。",
-      "核对同销售日公开 main 分支产物与正式站产物是否一致，确认 sale_state 实际取值。",
-      "确认 sources FAIL 是否由采集时间滞后、快照缺失或身份冲突引起；在根因确认前不触发任何补偿动作。",
-      "如确认需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；不得触发私人引擎、恢复旧工作流、覆盖冻结预测或改动算法、会员、赛果。"
+      "对 https://suolunpro.github.io/data/engine4/latest.json 做逐场快照比对，列出缺失场次、最后采集时间与身份冲突项",
+      "确认 sources 检查所用快照的采集时间与当前销售日的关系，明确是否超过时效阈值",
+      "核实 sale_state 判定来源，区分正常停售、延期未完赛与真实数据缺失",
+      "如确认在售数据异常，唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作"
     ]
   },
   "budget": {
     "month": "2026-11",
     "cap_cny": 10.0,
-    "spent_cny": 1.38174,
-    "remaining_cny": 8.61826,
-    "calls": 216,
+    "spent_cny": 1.385636,
+    "remaining_cny": 8.614364,
+    "calls": 217,
     "exhausted": false,
-    "used_pct": 13.82
+    "used_pct": 13.86
   },
   "usage": {
     "prompt_tokens": 360,
-    "completion_tokens": 528,
-    "total_tokens": 888,
+    "completion_tokens": 397,
+    "total_tokens": 757,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 360
   },
-  "cost_cny": 0.004944
+  "cost_cny": 0.003896
 }
