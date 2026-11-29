@@ -1,44 +1,47 @@
 {
-  "at": "2026-11-29T18:45:32Z",
-  "verdict": "FAIL",
+  "at": "2026-11-29T20:45:43Z",
+  "verdict": "WARN",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售期（OPEN）出现 sources 检查 FAIL，唯一证据为正式快照 latest.json 的采集时间 2026-11-29T17:45:38Z（北京时间 2026-11-30 01:45:38），距诊断时刻约 1 小时。HTTP 200 仅代表端点可达，不能证明资料新鲜或身份一致；当前证据不足以区分缺失、陈旧或身份冲突，根因未确认。",
+    "summary": "只读诊断结论为 WARN，但证据不足以确认生产故障。唯一检查项 sources 为 WARN，其 detail 仅说明统计来自正式快照、HTTP 可达性与资料时效分别记录，未给出逐场快照层面的缺失、陈旧或身份冲突证据；sale_state 为 UNKNOWN，无法判断在售状态。端点可达不等于数据新鲜，运行成功与派发请求也不构成恢复证据。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：sources 检查 FAIL 的具体成因未确认，现有证据仅含单条快照采集时间，缺少逐场快照对比，无法区分数据缺失、陈旧或身份冲突",
-        "evidence": "checks[sources].status=FAIL，detail 仅说明“统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准”，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-11-29T17:45:38.422547+00:00；未提供逐场快照、字段级缺失或身份比对记录"
+        "cause": "UNKNOWN：sources 检查为 WARN，但 detail 未提供逐场快照的缺失、陈旧或身份冲突明细，无法定位根因",
+        "evidence": "checks[0].id=sources, status=WARN, detail=\"统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。\", link=https://suolunpro.github.io/data/engine4/latest.json, checked_at=2026-11-29T17:45:38.422547+00:00"
+      },
+      {
+        "cause": "UNKNOWN：sale_state 为 UNKNOWN，无法确认在售闸门状态，因而无法区分正常停售与生产异常",
+        "evidence": "verdict=WARN, sale_state=UNKNOWN, beijing_time=2026-11-30 04:45:16"
       }
     ],
-    "customer_impact": "在售期（sale_state=OPEN）正式站数据源检查未通过，存在向会员/用户展示缺失或陈旧统计资料的风险；影响范围与严重度因根因未确认而无法量化，暂记为潜在可见影响，非已确认的全面不可用。",
-    "escalate": true,
+    "customer_impact": "UNKNOWN：现有证据仅显示单一 sources 检查为 WARN 且销售状态未知，未提供面向客户的逐场数据缺失、陈旧或身份冲突证据，无法判定用户可见影响范围。",
+    "escalate": false,
     "readonly_review_items": [
-      "只读复核：拉取 latest.json 与逐场快照，按场次比对字段完整性，判定缺失/陈旧/身份冲突类别",
-      "只读复核：核对快照采集时间与销售日时间线，确认是否超出正常采集间隔",
-      "只读复核：比对公开 main 分支与正式站产物是否同销售日一致，作为恢复判定依据",
-      "只读复核：确认是否需由正式生产 public-refresh-audit.yml 执行在售与防重闸门（仅该入口，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测）"
+      "只读复核正式快照 https://suolunpro.github.io/data/engine4/latest.json 的采集时间与逐场快照，区分缺失、陈旧、身份冲突三类情形",
+      "只读复核 sale_state 判定依据，确认在售闸门当前状态",
+      "如后续需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作"
     ]
   },
   "budget": {
     "month": "2026-11",
     "cap_cny": 10.0,
-    "spent_cny": 1.424428,
-    "remaining_cny": 8.575572,
-    "calls": 225,
+    "spent_cny": 1.428608,
+    "remaining_cny": 8.571392,
+    "calls": 226,
     "exhausted": false,
-    "used_pct": 14.24
+    "used_pct": 14.29
   },
   "usage": {
-    "prompt_tokens": 359,
-    "completion_tokens": 457,
-    "total_tokens": 816,
+    "prompt_tokens": 362,
+    "completion_tokens": 432,
+    "total_tokens": 794,
     "prompt_tokens_details": {
-      "cached_tokens": 128
+      "cached_tokens": 0
     },
-    "prompt_cache_hit_tokens": 128,
-    "prompt_cache_miss_tokens": 231
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 362
   },
-  "cost_cny": 0.004374
+  "cost_cny": 0.00418
 }
