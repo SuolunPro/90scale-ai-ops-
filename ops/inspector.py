@@ -60,6 +60,12 @@ def build_markdown(doc: dict) -> str:
             for key, label in (("frozen_missing", "已停售缺失"), ("eligible_missing", "已核实在售待补")):
                 if market.get(key):
                     lines += ["", f"- {label} · {'、'.join(market[key])}"]
+            for repair in market.get("repairs", []):
+                result = repair.get("result") or {}
+                lines += ["", f"- 必发补采 {repair['requested']} · 派发接受 {repair.get('accepted')} · 正式站恢复 "
+                          f"{'、'.join(repair.get('recovered_in_pages', [])) or '无已验证恢复'}"]
+                for number, reason in result.get("outcomes", {}).items():
+                    lines.append(f"  - {number} · {reason}")
             for name, numbers in market.get("publication_issues", {}).items():
                 lines += ["", f"- 发布阶段必发字段丢失 · {name} · {'、'.join(numbers)}"]
         if check.get("probes"):
@@ -69,6 +75,8 @@ def build_markdown(doc: dict) -> str:
     for check in doc["checks"]:
         if check["id"] == "settlement":
             states = check.get("states") or {}
+            if review := check.get("identity_or_score_review"):
+                lines += ["", "- 赛果身份或比分待复核 · " + "、".join(review)]
             for status, label in (("OVERDUE", "完赛且超时"), ("POSTPONED", "延期"),
                                   ("CANCELLED", "取消"), ("ABANDONED", "腰斩"),
                                   ("VOID", "官方作废"), ("UNKNOWN", "赛事状态待核实")):

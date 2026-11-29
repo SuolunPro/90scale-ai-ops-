@@ -36,11 +36,22 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python ops/dedupe.py --workflow ai-ops-inspect.yml --window-min 5
+      - name: 将外部心跳送到公开自检
+        if: github.event_name == 'repository_dispatch' && github.event.action == 'external_tick'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.ENGINE4_REPAIR_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::公开自检外部心跳缺少现有派发凭据"
+            exit 1
+          fi
+          gh workflow run public-refresh-audit.yml --repo SuolunPro/suolunpro.github.io --ref main -f external_tick=true
       - name: 运行只读检查
         id: check
         if: steps.dedupe.outputs.skip != 'true'
         env:
-          # 只读补偿回执及私人额度审计。
+          # 公开补偿回执直接从生产 main 取证，私人凭据仅查询额度审计。
           ENGINE4_READ_TOKEN: ${{ secrets.ENGINE4_READ_TOKEN }}
           ENGINE4_REPAIR_TOKEN: ${{ secrets.ENGINE4_REPAIR_TOKEN }}
         run: |

@@ -13,6 +13,7 @@ from ops import common as C
 PUBLIC = "SuolunPro/suolunpro.github.io"
 WRITER = "build-engine4.yml"
 AUDIT = "public-refresh-audit.yml"
+AUDIT_RECEIPT = "diagnostics/engine4-refresh/latest.json"
 SETTLEMENT = "supabase-settlement-publisher.yml"
 STAGING = "https://zssourkgabcxibggwhqm.supabase.co/functions/v1/ninety-public-settlement-staging-v1"
 
@@ -108,7 +109,7 @@ def sale_state(now, receipt):
     if not receipt or receipt.get("error"):
         return "UNKNOWN"
     age = C.age_min(C.parse_ts(receipt.get("checked_at")), now)
-    if age is None or not 0 <= age <= 45:
+    if age is None or not 0 <= age <= 25:
         return "UNKNOWN"
     live = receipt.get("verified_live") or {}
     if any((C.parse_ts(row[4]) or now) > now for row in live.values() if len(row) >= 5):
@@ -305,14 +306,6 @@ def audit(cfg, now, root="."):
                     return rows
             return None
 
-        def fetch_receipt(run):
-            path = f"diagnostics/engine4-refresh/{run['id']}-{run.get('run_attempt', 1)}.json"
-            for token in tokens:
-                doc = C.as_json(raw(private, path, token=token))
-                if isinstance(doc, dict) and not doc.get("error") and str(doc.get("run_id")) == str(run["id"]):
-                    return doc
-            return None
-
         private_runs = pool.submit(private_run_history)
         for name, req in requests.items():
             docs[name] = C.as_json(req.result()) or {}
@@ -328,12 +321,11 @@ def audit(cfg, now, root="."):
         if ref and re.fullmatch(r"\d{4}-\d{2}-\d{2}", same_day):
             requested = {name: pool.submit(raw, PUBLIC, f"{data}/{name}.json", ref) for name in main_names}
             main = {name: C.as_json(future.result()) or {} for name, future in requested.items()}
-        audit_runs = [r for r in (runs_by[AUDIT] or []) if r.get("conclusion") == "success"]
-        ordered = sorted(audit_runs, key=lambda r: r["created_at"], reverse=True)[:12]
+        current = C.as_json(raw(PUBLIC, AUDIT_RECEIPT, ref)) if ref else None
         receipts = []
-        if tokens:
-            incoming = [pool.submit(fetch_receipt, run) for run in ordered]
-            receipts = [doc for future in incoming if (doc := future.result())]
+        if isinstance(current, dict) and (checked := C.parse_ts(current.get("checked_at"))):
+            if checked.astimezone(C.BJ).date() == day and timedelta(0) <= now - checked <= timedelta(minutes=25):
+                receipts.append(current)
         residual = private_runs.result()
         result_evidence = {name: future.result() for name, future in staging.items()}
         intelligence = C.as_json(intelligence_request.result()) or {}
@@ -357,12 +349,19 @@ def audit(cfg, now, root="."):
     generated = C.parse_ts((main.get("latest") or {}).get("generated_at"))
     main_fresh = (generated and generated <= now and (main.get("latest") or {}).get("matches"))
     slot = C.parse_ts(receipt.get("slot"))
-    missed = (sale == "OPEN" and slot and now - slot >= timedelta(minutes=25)
+    missed = (sale == "OPEN" and slot and now - slot >= timedelta(minutes=10)
               and not receipt.get("busy") and writer_runs is not None
               and not counts["running"] and main_fresh and generated < slot)
-    eng_status = "FAIL" if missed else "PASS" if writer_runs is not None and main_fresh else "UNKNOWN"
+    slot_rows = [row for row in (main.get("latest") or {}).get("matches", [])
+                 if (at := C.parse_ts(row.get("predicted_at"))) and slot and slot <= at <= now
+                 and (kickoff := C.parse_ts(row.get("kickoff"))) and at < kickoff]
+    has_new_forecast = bool(slot_rows) and (main.get("latest") or {}).get("sale_day") == str(day)
+    missed = missed or (sale == "OPEN" and slot and now - slot >= timedelta(minutes=10)
+                        and writer_runs is not None and not counts["running"] and not has_new_forecast)
+    eng_status = "FAIL" if missed else "PASS" if has_new_forecast else "UNKNOWN"
     fresh_status = "SKIP" if sale == "CLOSED" else "FAIL" if missed else (
-        "PASS" if sale == "OPEN" and main_fresh and slot and generated >= slot else "UNKNOWN")
+        "PASS" if sale == "OPEN" and main_fresh and has_new_forecast
+        and receipt.get("prediction_covered") is True else "UNKNOWN")
     history = [r for r in writer_runs or [] if r.get("conclusion") in {"failure", "cancelled", "timed_out"}]
     out = [
         outcome("engine_runs", "公开主引擎", eng_status,
@@ -436,9 +435,10 @@ def audit(cfg, now, root="."):
                                                identity_verified=known_identity == actual_identity).items():
                 coverage.setdefault(field, {}).setdefault(state, []).append(fixture)
     bf = coverage.get("必发指数", {})
-    src_state = ("FAIL" if latest_n and not (bf.get("available") or bf.get("stale"))
+    src_state = ("FAIL" if sale == "OPEN" and latest_n and not (bf.get("available") or bf.get("stale"))
                  else "WARN" if any(v.get("match_failed") for v in coverage.values())
-                 or any(bf.get(s) for s in ("missing", "unverified", "invalid"))
+                 or (sale == "OPEN" and any(str(v).startswith(str(day) + " / ")
+                     for state in ("missing", "unverified", "invalid") for v in bf.get(state, [])))
                  or (sale == "OPEN" and any(coverage.get(k, {}).get(s) for k in
                      ("体彩普通SP", "体彩让球SP", "William Hill", "澳门亚盘及水位")
                      for s in ("missing", "stale", "invalid")))
@@ -448,7 +448,9 @@ def audit(cfg, now, root="."):
     betfair_receipt = receipt.get("betfair") or {}
     ticket_bf = {
         "frozen_missing": current_bf if sale == "CLOSED" else [],
-        "eligible_missing": (betfair_receipt.get("private") or {}).get("eligible_missing", []) if sale == "OPEN" else [],
+        "eligible_missing": (betfair_receipt.get(f"main/sales/{day}") or {}).get("eligible_missing", [])
+                            if sale == "OPEN" else [],
+        "repairs": [item for item in receipt.get("actions", []) if item.get("kind") == "betfair"],
         "publication_issues": {k: x["betfair_lost_after_prediction"] for k, x in
                                (receipt.get("snapshot_issues") or {}).items()
                                if x.get("betfair_lost_after_prediction")},
@@ -458,6 +460,7 @@ def audit(cfg, now, root="."):
                        if coverage else "没有可核验的逐场快照", coverage=coverage, betfair_breakdown=ticket_bf,
                        link=page_url("latest"), checked_at=latest.get("generated_at")))
 
+    review = []
     settled = {status: [] for status in ("SETTLED", "NOT_STARTED", "IN_PROGRESS", "FINISHED_PENDING",
                                         "OVERDUE", "POSTPONED", "CANCELLED", "ABANDONED", "VOID", "UNKNOWN")}
     for name in paths:
@@ -470,10 +473,18 @@ def audit(cfg, now, root="."):
             if live_status:
                 row = {**row, "event_status": live_status}
             state = settlement_state(row, now, cfg["thresholds"]["settlement_overdue_fail_h"], evidence)
-            settled.setdefault(state, []).append(f"{name.split('/')[-1]} / {row.get('match_no')}")
+            fixture = f"{name.split('/')[-1]} / {number}"
+            settled.setdefault(state, []).append(fixture)
+            if evidence and evidence.get("independent_verified") is True and evidence.get("ft"):
+                existing = row.get("settlement") or {}
+                if (state not in {"NOT_STARTED", "IN_PROGRESS", "POSTPONED", "CANCELLED", "ABANDONED", "VOID"}
+                        and (not same_result_fixture(row, evidence) or
+                             (existing and (existing.get("ft"), existing.get("ht")) !=
+                              (evidence.get("ft"), evidence.get("ht"))))):
+                    review.append(fixture)
     settlement_runs = runs_by[SETTLEMENT] or []
     last_settlement = max(settlement_runs, key=lambda r: r["created_at"], default={})
-    settle_status = ("FAIL" if settled.get("OVERDUE") else "UNKNOWN"
+    settle_status = ("FAIL" if set(settled["OVERDUE"]) - set(review) else "WARN" if review else "UNKNOWN"
                      if settled.get("UNKNOWN") or not any(settled.values()) or runs_by[SETTLEMENT] is None
                      or any(not docs[name] for name in paths[1:-1]) else "PASS")
     states_cn = {"SETTLED": "已核验", "NOT_STARTED": "未开赛", "IN_PROGRESS": "比赛中",
@@ -482,7 +493,7 @@ def audit(cfg, now, root="."):
                  "VOID": "官方作废", "UNKNOWN": "状态待核实"}
     out.append(outcome("settlement", "独立赛果核验及异常赛事", settle_status,
                        "；".join(f"{states_cn[k]} {len(v)} 场" for k, v in settled.items()),
-                       states=settled, publisher=last_settlement.get("html_url"), checked_at=raw_at,
+                       states=settled, identity_or_score_review=review, publisher=last_settlement.get("html_url"), checked_at=raw_at,
                        event_sources={f"{name.split('/')[-1]} / {number}": v for (name, number), v in statuses.items() if v},
                        link=f"https://github.com/{PUBLIC}/actions/workflows/{SETTLEMENT}"))
 
@@ -503,15 +514,30 @@ def audit(cfg, now, root="."):
                                        for name in main_names},
                        generated_at=latest.get("generated_at"), checked_at=raw_at))
 
+    active_slot = receipt.get("slot")
+    attempts = [item for item in receipt.get("actions", []) if item.get("slot") == active_slot]
     rec_status, proof = receipt_recovery(receipts, main.get("latest") or {}, latest, sync_status)
+    proof = proof if isinstance(proof, dict) else {}
+    if attempts:
+        recovered = [item for item in attempts if item.get("accepted") is True
+                     and ((item["kind"] == "betfair" and bool(item.get("recovered_in_pages")))
+                          or (item["kind"] in {"forecast", "pages"}
+                              and receipt.get("covered") is True and sync_status == "PASS"))]
+        pending = [item for item in attempts if item not in recovered]
+        def with_publication(items):
+            return [{**item, "audit_id": item["run_id"], "published_at": latest.get("generated_at")}
+                    for item in items]
+        proof.update(recovered=with_publication(recovered), unverified=with_publication(pending))
+        rec_status = ("RECOVERED" if recovered else "WARN" if any(
+            item.get("accepted") is False or item.get("result") for item in pending) else "UNKNOWN")
     out.append(outcome("self_heal", "公开自检自愈", rec_status,
                        f"公开审计回执 {len(receipts)} 份，恢复证据 {len(proof.get('recovered', [])) if proof else 0} 项",
-                       recovery=proof, publication_status=receipt.get("publication_status"),
+                       recovery=proof, automatic_cycles=receipt.get('cycles'), publication_status=receipt.get("publication_status"),
                        snapshot_issues=receipt.get("snapshot_issues"), betfair=receipt.get("betfair"),
                        receipt_at=receipt.get("checked_at"), link=source_link))
     out.append(outcome("independent_review", "旧独立复核归档", "RETIRED",
                        "旧日期文件仅供历史查阅，正式赛果沿用独立结算发布器"))
-    out.append(outcome("experimental", "三核及试验引擎", "SKIP",
+    out.append(outcome("experimental", "三核及试验引擎", "RETIRED",
                        "研究和影子产物不参与正式预测可用性判定"))
     intelligence_states = Counter(m.get("status", "unknown") for m in intelligence.get("matches", []))
     out.append(outcome("intelligence", "公开 FotMob 情报影子采集", "SKIP",
