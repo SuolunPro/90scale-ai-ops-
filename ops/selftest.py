@@ -437,6 +437,15 @@ class TestProductionEvidence(unittest.TestCase):
         self.assertEqual(production.settlement_state(row, self.now, 8, evidence), "UNKNOWN")
         self.assertEqual(production.settlement_state(row, self.now, 8, dict(evidence, qiulaile_id="123")), "OVERDUE")
 
+    def test_published_supabase_identity_can_verify_a_synthetic_fixture(self):
+        evidence = {"fotmob_match_id": 6580842}
+        alias = {"source_id": "sale-board:2026-11-27:011",
+                 "settlement": {"fotmob_match_id": 6580842},
+                 "result_verification": {"status": "VERIFIED", "source": "supabase_independent"}}
+        self.assertTrue(production.same_result_fixture(alias, evidence))
+        self.assertFalse(production.same_result_fixture(alias, {"fotmob_match_id": 1}))
+        self.assertFalse(production.same_result_fixture(dict(alias, result_verification={}), evidence))
+
     def test_fotmob_postponement_requires_matching_identity(self):
         match = {"fotmob_match_id": 5832971, "fotmob_home_team_id": 9839,
                  "fotmob_away_team_id": 10219, "kickoff": "2026-11-28 03:00"}

@@ -42,6 +42,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.ENGINE4_REPAIR_TOKEN }}
         run: |
+          hour=$(TZ=Asia/Shanghai date +%-H)
+          weekday=$(TZ=Asia/Shanghai date +%u)
+          cutoff=22
+          if (( weekday >= 6 )); then cutoff=23; fi
+          if (( hour < 9 || hour >= cutoff )); then exit 0; fi
           if [[ -z "$GH_TOKEN" ]]; then
             echo "::warning::公开自检外部心跳缺少现有派发凭据"
             exit 1

@@ -54,9 +54,14 @@ def fotmob_fixture_status(row):
 
 
 def same_result_fixture(fixture, evidence):
-    pairs = [(fixture.get(a), evidence.get(b)) for a, b in
-             (("source_id", "qiulaile_id"), ("fotmob_match_id", "fotmob_match_id"))
-             if fixture.get(a) and evidence.get(b)]
+    fotmob_id = fixture.get("fotmob_match_id")
+    verification = fixture.get("result_verification") or {}
+    if not fotmob_id and verification.get("status") == "VERIFIED" and verification.get("source") == "supabase_independent":
+        fotmob_id = (fixture.get("settlement") or {}).get("fotmob_match_id")
+    pairs = [(a, b) for a, b in (
+        (fixture.get("source_id"), evidence.get("qiulaile_id")),
+        (fotmob_id, evidence.get("fotmob_match_id")),
+    ) if a and b]
     return bool(pairs) and all(str(a) == str(b) for a, b in pairs)
 
 
