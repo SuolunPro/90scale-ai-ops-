@@ -116,10 +116,20 @@ def sale_state(now, receipt):
     age = C.age_min(C.parse_ts(receipt.get("checked_at")), now)
     if age is None or not 0 <= age <= 25:
         return "UNKNOWN"
+    integrity = receipt.get("integrity") or {}
+    if integrity.get("sale_day", str(local.date())) != str(local.date()):
+        return "UNKNOWN"
     live = receipt.get("verified_live") or {}
     if any((C.parse_ts(row[4]) or now) > now for row in live.values() if len(row) >= 5):
         return "OPEN"
-    if live or ((receipt.get("integrity") or {}).get("source") or {}).get("official_confirmed"):
+    if state := {
+        "waiting_for_sale": "WAITING_FOR_SALE",
+        "sale_sources_unavailable": "SOURCES_UNAVAILABLE",
+        "sale_unconfirmed": "UNCONFIRMED",
+        "sale_evidence_conflict": "EVIDENCE_CONFLICT",
+    }.get(receipt.get("sale_status")):
+        return state
+    if live or (integrity.get("source") or {}).get("official_confirmed"):
         return "CLOSED"
     return "UNKNOWN"
 
@@ -364,7 +374,9 @@ def audit(cfg, now, root="."):
     missed = missed or (sale == "OPEN" and slot and now - slot >= timedelta(minutes=10)
                         and writer_runs is not None and not counts["running"] and not has_new_forecast)
     eng_status = "FAIL" if missed else "PASS" if has_new_forecast else "UNKNOWN"
-    fresh_status = "SKIP" if sale == "CLOSED" else "FAIL" if missed else (
+    new_sale_missing = sale == "OPEN" and receipt.get("new_sale_snapshot_missing") is True
+    fresh_status = "SKIP" if sale in {"CLOSED", "WAITING_FOR_SALE"} else "FAIL" if missed else (
+        "WARN" if new_sale_missing or sale in {"SOURCES_UNAVAILABLE", "UNCONFIRMED", "EVIDENCE_CONFLICT"} else
         "PASS" if sale == "OPEN" and main_fresh and has_new_forecast
         and receipt.get("prediction_covered") is True else "UNKNOWN")
     history = [r for r in writer_runs or [] if r.get("conclusion") in {"failure", "cancelled", "timed_out"}]
@@ -376,9 +388,10 @@ def audit(cfg, now, root="."):
                 counts=dict(counts), last_success=latest_success.get("updated_at"), link=latest_success.get("html_url") or f"https://github.com/{PUBLIC}/actions/workflows/{WRITER}", historical_failures=[r.get("html_url") for r in history],
                 checked_at=raw_at),
         outcome("engine_fresh", "在售预测刷新", fresh_status,
-                f"销售窗口 {sale}，公开 main 快照 {C.iso(generated) if generated else '未知'}，最近有证据的生产计划点 {receipt.get('slot') or '未知'}",
+                f"销售窗口 {sale}，公开 main 快照 {C.iso(generated) if generated else '未知'}，最近有证据的生产计划点 {receipt.get('slot') or '未知'}"
+                + ("，新销售日已确认开售，今日快照缺失" if new_sale_missing else ""),
                 sale_state=sale, generated_at=C.iso(generated) if generated else None,
-                receipt_at=receipt.get("checked_at"), link=source_link),
+                new_sale_snapshot_missing=new_sale_missing, receipt_at=receipt.get("checked_at"), link=source_link),
     ]
 
     inventories = {name: inventory(doc, same_day) for name, doc in

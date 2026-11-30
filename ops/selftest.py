@@ -412,6 +412,17 @@ class TestProductionEvidence(unittest.TestCase):
         self.assertEqual(production.sale_state(self.now.replace(hour=23, minute=0), proof), "CLOSED")
         self.assertEqual(production.sale_state(self.now.replace(day=27, hour=22, minute=0), {}), "CLOSED")
 
+    def test_sale_observation_distinguishes_preopen_and_source_outage(self):
+        now = dt.datetime(2026, 12, 1, 7, 49, tzinfo=common.BJ)
+        receipt = {"checked_at": now.isoformat(), "integrity": {"sale_day": "2026-12-01"}}
+        self.assertEqual(production.sale_state(now, receipt | {"sale_status": "waiting_for_sale"}),
+                         "WAITING_FOR_SALE")
+        self.assertEqual(production.sale_state(now, receipt | {"sale_status": "sale_sources_unavailable"}),
+                         "SOURCES_UNAVAILABLE")
+        previous_day = receipt | {"integrity": {"sale_day": "2026-11-30"},
+                                  "sale_status": "waiting_for_sale"}
+        self.assertEqual(production.sale_state(now, previous_day), "UNKNOWN")
+
     def test_abnormal_and_unknown_are_not_overdue(self):
         match = {"kickoff": "2026-11-26 21:00"}
         for status, expected in [("PP", "POSTPONED"), ("ABD", "ABANDONED"),
