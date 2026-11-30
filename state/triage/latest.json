@@ -1,51 +1,52 @@
 {
-  "at": "2026-11-30T03:30:26Z",
+  "at": "2026-11-30T04:30:35Z",
   "verdict": "FAIL",
   "signature": "engine_fresh,engine_runs,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "生产判定 FAIL：在售窗口 OPEN 下，公开 main 快照停留在 2026-11-29T17:45:38Z，晚于该快照的生产计划点 2026-11-30T11:12:00+08:00 未在公开 main 与正式站产物中体现；今日引擎运行 4 次中 2 次失败，最近成功结束于 2026-11-29T18:39:58Z。端点可达性不作为时效证据，资料时效以采集时间为准。",
+    "summary": "生产判定 FAIL：销售窗口 OPEN 期间，公开 main 快照停留在 2026-11-29T17:45:38Z，晚于该快照的生产计划点 2026-11-30T12:12:00+08:00 未产出可核验的正式站产物；今日引擎运行 6 次仅 2 次成功、4 次失败，最近成功结束于 2026-11-29T18:39:58Z。端点可达性不构成新鲜度证据，故按逐场快照判定为陈旧/缺失，而非仅可达性问题。",
     "root_causes": [
       {
-        "cause": "公开 main 快照落后于在售窗口内的生产计划点，正式站产物未反映最新计划点",
-        "evidence": "engine_fresh FAIL：sale_state=OPEN，公开 main 快照 2026-11-29T17:45:38Z，最近有证据的生产计划点 2026-11-30T11:12:00+08:00，receipt_at 2026-11-30T11:17:32+08:00；sources 采集时间同为 2026-11-29T17:45:38Z"
+        "cause": "引擎运行失败率偏高导致生产计划点未产出：今日 6 次运行中 4 次失败，最近成功结束于 2026-11-29T18:39:58Z，未覆盖 2026-11-30T12:12:00+08:00 计划点。",
+        "evidence": "engine_runs=FAIL：今日 6 次，成功 2、失败 4；最近成功结束 2026-11-29T18:39:58Z（runs/46296489748）。"
       },
       {
-        "cause": "今日引擎运行存在失败，最近成功结束时间早于当前销售日",
-        "evidence": "engine_runs FAIL：今日 4 次，成功 2、失败 2、取消 0、运行或排队 0，最近成功结束 2026-11-29T18:39:58Z（run 46296489748）"
+        "cause": "公开 main 快照陈旧：销售窗口 OPEN 下公开 main 快照为 2026-11-29T17:45:38Z，早于最近有证据的生产计划点 2026-11-30T12:12:00+08:00，正式站产物未随计划点更新。",
+        "evidence": "engine_fresh=FAIL：sale_state=OPEN，公开 main 快照 2026-11-29T17:45:38Z，计划点 2026-11-30T12:12:00+08:00，receipt_at 2026-11-30T12:15:23+08:00（runs/46352058040）。"
       },
       {
-        "cause": "UNKNOWN：失败运行与快照陈旧之间的因果链未确认，缺少逐场快照区分缺失/陈旧/身份冲突的证据",
-        "evidence": "engine_runs 与 engine_fresh 均为 FAIL，但现有证据仅给出运行计数与快照时间，未提供失败运行的日志归因或逐场快照比对结果"
+        "cause": "资料时效未确认：sources 检查仅记录 HTTP 可达性，采集时间戳为 2026-11-29T17:45:38Z，与公开快照同源，无法独立证明资料新鲜度。",
+        "evidence": "sources=FAIL：统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；checked_at 2026-11-29T17:45:38Z（data/engine4/latest.json）。"
       }
     ],
-    "customer_impact": "在售窗口内正式站可能展示陈旧预测数据，用户看到的赛程/预测与最新生产计划点不一致；端点 HTTP 200 仅说明可达，不代表内容时效。",
+    "customer_impact": "销售窗口 OPEN 期间，正式站对外展示的引擎数据可能停留在 2026-11-29T17:45:38Z 快照，2026-11-30T12:12:00+08:00 计划点的预测/赛果视图可能缺失或陈旧，用户可能看到过期内容；端点 HTTP 200 仅说明可达，不代表内容新鲜。",
     "escalate": true,
     "readonly_review_items": [
-      "只读复核 run 46296489748 与 46346121202 的失败日志，确认失败是否阻断公开 main 产物发布",
-      "只读比对正式站 data/engine4/latest.json 与公开 main 快照的逐场记录，区分缺失、陈旧与身份冲突",
-      "只读确认 2026-11-30T11:12:00+08:00 计划点是否已进入正式生产 public-refresh-audit.yml 的在售与防重闸门执行记录"
+      "只读复核 runs/46296489748 与今日 4 次失败运行的失败原因分类（权限/依赖/超时），确认是否属生产故障而非权限不足或正常停售。",
+      "只读比对公开 main 快照 2026-11-29T17:45:38Z 与正式站 data/engine4/latest.json 的逐场快照，区分缺失、陈旧与身份冲突。",
+      "只读核查 2026-11-30T12:12:00+08:00 计划点是否已由正式生产 public-refresh-audit.yml 执行在售与防重闸门，并确认其产物证据是否落在同销售日公开 main。",
+      "只读确认 sources 采集时间戳是否独立于公开快照，避免同源时间戳掩盖资料陈旧。"
     ]
   },
   "budget": {
     "month": "2026-11",
     "cap_cny": 10.0,
-    "spent_cny": 1.455078,
-    "remaining_cny": 8.544922,
-    "calls": 231,
+    "spent_cny": 1.462658,
+    "remaining_cny": 8.537342,
+    "calls": 232,
     "exhausted": false,
-    "used_pct": 14.55
+    "used_pct": 14.63
   },
   "usage": {
     "prompt_tokens": 598,
-    "completion_tokens": 567,
-    "total_tokens": 1165,
+    "completion_tokens": 798,
+    "total_tokens": 1396,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 598
   },
-  "cost_cny": 0.005732
+  "cost_cny": 0.00758
 }
