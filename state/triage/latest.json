@@ -1,52 +1,52 @@
 {
-  "at": "2026-12-01T03:15:33Z",
-  "verdict": "WARN",
-  "signature": "engine_fresh",
+  "at": "2026-12-01T03:30:38Z",
+  "verdict": "FAIL",
+  "signature": "engine_fresh,engine_runs,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "只读诊断结论为 WARN：当前销售状态 UNCONFIRMED，无法确认是否处于在售窗口；公开 main 快照（2026-12-01T02:46:56Z）与最近有证据的生产计划点（2026-12-01T09:12:00+08:00）之间存在时间差，但缺少逐场快照证据，无法区分缺失、陈旧或身份冲突。端点可达性与运行成功均不作为生产健康依据。根因未确认，不构成已确认的生产故障。",
+    "summary": "生产判定 FAIL：销售窗口 OPEN 期间，公开 main 快照（2026-12-01T02:46:56Z）落后于最近有证据的生产计划点（2026-12-01T11:12:00+08:00，即 03:12:00Z），且引擎运行检查虽显示今日 2 次运行全部成功，但新鲜度与来源检查均 FAIL，说明运行成功与端点可达仅为过程/可达性，未形成同销售日公开 main 与正式站产物的一致证据。根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "销售状态未确认（UNCONFIRMED），无法判定公开 main 快照是否落在有效在售窗口内",
-        "evidence": "checks[0].sale_state=UNCONFIRMED；detail 标注“销售窗口 UNCONFIRMED”；verdict=WARN"
+        "cause": "公开 main 快照落后于生产计划点，正式站产物未反映最近计划点（新鲜度缺口，根因未确认）",
+        "evidence": "engine_fresh: FAIL，销售窗口 OPEN，公开 main 快照 2026-12-01T02:46:56Z，最近有证据的生产计划点 2026-12-01T11:12:00+08:00（=03:12:00Z），receipt_at 2026-12-01T11:15:27+08:00；engine_runs 显示最近成功结束 2026-12-01T02:47:09Z，早于计划点"
       },
       {
-        "cause": "公开 main 快照与最近生产计划点存在时间差，但缺少逐场快照，无法区分缺失/陈旧/身份冲突",
-        "evidence": "detail: 公开 main 快照 2026-12-01T02:46:56Z，最近有证据的生产计划点 2026-12-01T09:12:00+08:00；receipt_at 2026-12-01T11:00:36+08:00"
+        "cause": "来源时效以采集时间为准，latest.json 采集时间与计划点不一致，无法确认正式站产物已更新（根因未确认）",
+        "evidence": "sources: FAIL，统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；link https://suolunpro.github.io/data/engine4/latest.json，checked_at 2026-12-01T02:46:56.708937+00:00"
       },
       {
-        "cause": "UNKNOWN：现有证据仅含单条 engine_fresh 检查，未提供正式站产物与同销售日公开 main 的对照证据",
-        "evidence": "checks 仅 1 条（engine_fresh）；无正式站产物证据条目；恢复判定所需证据不足"
+        "cause": "运行成功与派发请求仅为过程证据，不足以证明同销售日公开 main 与正式站产物一致",
+        "evidence": "engine_runs: FAIL 但 detail 为今日 2 次、成功 2、失败 0、取消 0、运行或排队 0，最近成功结束 2026-12-01T02:47:09Z；与 engine_fresh 的计划点 03:12:00Z 存在时间差"
       }
     ],
-    "customer_impact": "影响范围未确认。若实际处于在售窗口，可能存在预测快照陈旧或缺失风险；若为正常停售或延期未完赛，则不属于生产故障。当前无证据表明已发生面向会员的可见错误，客户影响记为 UNKNOWN。",
-    "escalate": false,
+    "customer_impact": "销售窗口 OPEN 期间，正式站可能仍展示落后于最近生产计划点的快照，用户看到的预测/数据可能非最新；端点 HTTP 200 仅说明可达，不代表内容新鲜。具体影响范围因根因未确认记为 UNKNOWN。",
+    "escalate": true,
     "readonly_review_items": [
-      "确认 2026-12-01 11:15+08:00 的销售状态（在售/停售/延期），以判定 WARN 是否需升级",
-      "拉取逐场快照，比对公开 main 快照 2026-12-01T02:46:56Z 与生产计划点 2026-12-01T09:12:00+08:00 的场次覆盖，区分缺失、陈旧、身份冲突",
-      "核对同销售日公开 main 与正式站产物的一致性证据，作为恢复判定依据",
-      "如确认在售且存在缺口，唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+      "核对公开 main 在 2026-12-01T03:12:00Z 计划点之后是否有新提交，以及正式站 latest.json 的采集时间是否对应该计划点",
+      "比对 engine_runs 最近成功结束时间 02:47:09Z 与计划点 03:12:00Z 之间是否存在未落地的生产计划点，确认是否为派发/落地缺口",
+      "确认正式生产 public-refresh-audit.yml 的在售与防重闸门近期执行记录与结果（仅只读查看，不触发）",
+      "核实 latest.json 内容身份与销售日一致性，区分缺失、陈旧、身份冲突"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.00924,
-    "remaining_cny": 9.99076,
-    "calls": 2,
+    "spent_cny": 0.015988,
+    "remaining_cny": 9.984012,
+    "calls": 3,
     "exhausted": false,
-    "used_pct": 0.09
+    "used_pct": 0.16
   },
   "usage": {
-    "prompt_tokens": 417,
-    "completion_tokens": 571,
-    "total_tokens": 988,
+    "prompt_tokens": 598,
+    "completion_tokens": 694,
+    "total_tokens": 1292,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 417
+    "prompt_cache_miss_tokens": 598
   },
-  "cost_cny": 0.005402
+  "cost_cny": 0.006748
 }
