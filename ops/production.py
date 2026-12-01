@@ -36,8 +36,9 @@ def fotmob_fixture_status(row):
         return {}
     url = "https://www.fotmob.com/api/data/matchDetails?matchId=" + fixture
     response_http = C.http_get(url, timeout=8, retries=0, headers={"User-Agent": "Mozilla/5.0"})
-    if response_http["status"] != 200:
-        return {"issue": "FOTMOB_HTTP_" + str(response_http["status"]), "url": url}
+    http_status = response_http.get("status", 200)
+    if http_status != 200:
+        return {"issue": "FOTMOB_HTTP_" + str(http_status), "url": url}
     response = C.as_json(response_http) or {}
     general = response.get("general") or {}
     match_time = C.parse_ts(general.get("matchTimeUTCDate"))
