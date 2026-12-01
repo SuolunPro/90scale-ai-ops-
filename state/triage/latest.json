@@ -1,18 +1,43 @@
 {
-  "at": "2026-12-01T05:30:30Z",
-  "verdict": "FAIL",
-  "signature": "engine_fresh,engine_runs",
+  "at": "2026-12-01T06:00:42Z",
+  "verdict": "WARN",
+  "signature": "sources",
   "model": "deepseek-chat",
-  "status": "error",
-  "triage": null,
+  "status": "ok",
+  "triage": {
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，唯一检查项 sources 为 WARN：正式快照统计可用，但资料时效仅以采集时间为准，HTTP 200 仅代表端点可达，无法据此判定缺失、陈旧或身份冲突。整体判定 WARN，未确认生产故障，需只读复核资料时效。",
+    "root_causes": [
+      {
+        "cause": "资料时效未确认：sources 检查为 WARN，detail 明确 HTTP 可达性与资料时效分离，采集时间 2026-12-01T05:45:57Z 与检查时间 2026-12-01T05:45:57Z 一致但未提供逐场快照比对，无法区分缺失、陈旧或身份冲突",
+        "evidence": "checks[0].status=WARN；checks[0].detail=统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。；checks[0].link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-01T05:45:57.245525+00:00"
+      }
+    ],
+    "customer_impact": "当前无已确认的客户可见故障；在售状态 OPEN，正式快照统计可读。若资料时效实际陈旧，可能影响基于该快照的展示准确性，但证据不足，暂列潜在风险而非确认影响。",
+    "escalate": false,
+    "readonly_review_items": [
+      "对 https://suolunpro.github.io/data/engine4/latest.json 做逐场快照比对，确认各场次采集时间与销售日是否匹配，区分缺失/陈旧/身份冲突",
+      "核对采集时间 2026-12-01T05:45:57Z 与北京销售日 2026-12-01 的对应关系，确认是否覆盖当日全部在售场次",
+      "如后续需恢复，仅以同销售日公开 main 与正式站产物证据为准，补偿入口限定为正式生产 public-refresh-audit.yml 的在售与防重闸门"
+    ]
+  },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.019558,
-    "remaining_cny": 9.980442,
-    "calls": 4,
+    "spent_cny": 0.023872,
+    "remaining_cny": 9.976128,
+    "calls": 5,
     "exhausted": false,
-    "used_pct": 0.2
+    "used_pct": 0.24
   },
-  "error": "RuntimeError: DeepSeek HTTP 503: {\"error\":{\"message\":\"Service is too busy. We advise users to temporarily switch to alternative LLM API service providers. (request_id: 07190901-d2d8-42bd-a076-fb446394d68c)\",\"type\":\"service_unavailable_error\",\"param\":null,\"code\":\"service_unavailable_error\"}}"
+  "usage": {
+    "prompt_tokens": 361,
+    "completion_tokens": 449,
+    "total_tokens": 810,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 361
+  },
+  "cost_cny": 0.004314
 }
