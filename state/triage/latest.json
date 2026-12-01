@@ -1,48 +1,47 @@
 {
-  "at": "2026-12-01T14:15:37Z",
+  "at": "2026-12-01T17:45:34Z",
   "verdict": "FAIL",
-  "signature": "settlement",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查在销售已关闭状态下报 FAIL：30 场已核验中，2 场到期缺少核验，另有 4 场未开赛。到期缺少核验属于逐场快照中的缺失证据，但当前证据不足以确认根因（是核验流程未覆盖、数据源延迟，还是身份/状态映射问题），因此根因记为 UNKNOWN，并提出只读复核项。",
+    "summary": "生产判定 FAIL，但仅凭现有证据无法确认生产故障根因。销售窗口 OPEN，公开 main 快照为 2026-12-01T17:42:38Z；新销售日已确认开售，但今日快照缺失，sources 检查为 FAIL。端点可达性不等于数据新鲜，需按逐场快照区分缺失、陈旧与身份冲突。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：2 场到期缺少核验的具体原因未确认",
-        "evidence": "settlement 检查 detail 显示“到期缺少核验 2 场”，checked_at 2026-12-01T14:15:16Z，sale_state=CLOSED；无逐场快照明细可区分缺失、陈旧或身份冲突"
+        "cause": "今日公开快照缺失（新销售日已开售但未见当日快照）",
+        "evidence": "engine_fresh=WARN：销售窗口 OPEN，公开 main 快照 2026-12-01T17:42:38Z，最近有证据的生产计划点未知，今日快照缺失；sources=FAIL，checked_at=2026-12-01T17:42:38Z"
       },
       {
-        "cause": "UNKNOWN：4 场未开赛与销售关闭并存，是否为正常延期未完赛或赛程状态映射问题未确认",
-        "evidence": "detail 显示“未开赛 4 场”“延期 0 场”，未提供逐场状态与开赛时间快照"
+        "cause": "UNKNOWN：生产计划点与快照生成链路未确认",
+        "evidence": "engine_fresh 明细标注“最近有证据的生产计划点 未知”，运行成功与派发请求仅为过程，不足以证明产物已更新"
       }
     ],
-    "customer_impact": "销售已关闭，无新增在售影响；受影响范围限于 2 场到期未核验的结算结果可见性，以及 4 场未开赛的赛程展示。是否对用户可见的结算/赛果页面造成缺失尚无法确认（UNKNOWN）。",
+    "customer_impact": "在售期间客户可能看到的是上一销售日或陈旧快照，今日逐场数据可能缺失；具体影响范围需按逐场快照核对，当前证据不足以量化。",
     "escalate": false,
     "readonly_review_items": [
-      "拉取 2 场“到期缺少核验”的逐场快照，核对开赛时间、完赛状态、官方赛果来源与核验时间戳，判定是缺失、陈旧还是身份冲突",
-      "核对 4 场“未开赛”的赛程与延期标记，确认是否为正常延期未完赛而非状态映射错误",
-      "确认 supabase-settlement-publisher.yml 最近一次运行是否覆盖上述场次，仅作只读比对，不触发任何工作流",
-      "如需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发"
+      "核对正式生产 public-refresh-audit.yml 最近一次运行的在售与防重闸门结果，确认是否已产出 2026-12-02 销售日公开 main 产物",
+      "比对 https://suolunpro.github.io/data/engine4/latest.json 的采集时间与逐场快照，区分缺失、陈旧、身份冲突",
+      "确认最近有证据的生产计划点时间，判断快照缺失是延期未完赛还是产物未更新"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.05963,
-    "remaining_cny": 9.94037,
-    "calls": 12,
+    "spent_cny": 0.063702,
+    "remaining_cny": 9.936298,
+    "calls": 13,
     "exhausted": false,
-    "used_pct": 0.6
+    "used_pct": 0.64
   },
   "usage": {
-    "prompt_tokens": 435,
-    "completion_tokens": 449,
-    "total_tokens": 884,
+    "prompt_tokens": 488,
+    "completion_tokens": 387,
+    "total_tokens": 875,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 435
+    "prompt_cache_miss_tokens": 488
   },
-  "cost_cny": 0.004462
+  "cost_cny": 0.004072
 }
