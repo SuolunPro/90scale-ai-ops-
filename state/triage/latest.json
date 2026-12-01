@@ -1,25 +1,10 @@
 {
-  "at": "2026-12-01T03:45:34Z",
-  "verdict": "WARN",
-  "signature": "sources",
+  "at": "2026-12-01T05:30:30Z",
+  "verdict": "FAIL",
+  "signature": "engine_fresh,engine_runs",
   "model": "deepseek-chat",
-  "status": "ok",
-  "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，唯一检查项 sources 为 WARN：统计取自正式快照，HTTP 可达性单独记录，资料时效以采集时间为准。端点可达不等于数据新鲜，现有证据不足以确认缺失、陈旧或身份冲突中的具体一类，故整体维持 WARN，不升级为生产故障。",
-    "root_causes": [
-      {
-        "cause": "UNKNOWN：sources 检查仅给出 WARN 与通用说明，未提供逐场快照对比，无法区分数据缺失、陈旧或身份冲突",
-        "evidence": "checks[sources].status=WARN，detail 仅说明“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准”，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-01T03:37:16.801351+00:00"
-      }
-    ],
-    "customer_impact": "在售期间用户可见的引擎数据可能基于非最新采集时点的快照，存在时效性偏差风险；当前无证据表明数据缺失或身份冲突，影响范围与程度 UNKNOWN。",
-    "escalate": false,
-    "readonly_review_items": [
-      "对 https://suolunpro.github.io/data/engine4/latest.json 做逐场快照比对，判定 WARN 属于缺失、陈旧还是身份冲突",
-      "核对快照采集时间与北京时区销售日 2026-12-01 的一致性，确认是否跨日陈旧",
-      "如确认需补偿，仅通过正式生产 public-refresh-audit.yml 执行其在售与防重闸门，不触发其他入口"
-    ]
-  },
+  "status": "error",
+  "triage": null,
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
@@ -29,15 +14,5 @@
     "exhausted": false,
     "used_pct": 0.2
   },
-  "usage": {
-    "prompt_tokens": 361,
-    "completion_tokens": 356,
-    "total_tokens": 717,
-    "prompt_tokens_details": {
-      "cached_tokens": 128
-    },
-    "prompt_cache_hit_tokens": 128,
-    "prompt_cache_miss_tokens": 233
-  },
-  "cost_cny": 0.00357
+  "error": "RuntimeError: DeepSeek HTTP 503: {\"error\":{\"message\":\"Service is too busy. We advise users to temporarily switch to alternative LLM API service providers. (request_id: 07190901-d2d8-42bd-a076-fb446394d68c)\",\"type\":\"service_unavailable_error\",\"param\":null,\"code\":\"service_unavailable_error\"}}"
 }
