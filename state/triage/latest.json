@@ -1,52 +1,51 @@
 {
-  "at": "2026-12-01T20:30:46Z",
+  "at": "2026-12-01T20:45:32Z",
   "verdict": "FAIL",
-  "signature": "settlement",
+  "signature": "settlement,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：到期缺少核验 1 场、状态待核实 3 场，但销售状态 UNKNOWN，且缺少逐场快照与同销售日公开 main/正式站产物证据，无法确认是否构成生产故障。",
+    "summary": "生产判定 FAIL：正式快照来源检查失败，且结算核验存在 1 场到期缺少核验、3 场状态待核实。销售状态为 OPEN，属于在售期间的数据完整性问题；HTTP 可达性不能证明资料时效，需以逐场快照采集时间与身份一致性为准。",
     "root_causes": [
       {
-        "cause": "结算核验覆盖不完整：到期缺少核验 1 场、状态待核实 3 场",
-        "evidence": "checks[0].detail: 已核验 9 场；未开赛 11 场；到期缺少核验 1 场；状态待核实 3 场；checked_at 2026-12-01T20:30:17Z"
+        "cause": "正式快照来源检查失败，资料时效无法确认",
+        "evidence": "checks.sources.status=FAIL，detail 指出统计来自正式快照、HTTP 可达性独立记录、资料时效以采集时间为准；link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-01T17:42:38Z"
       },
       {
-        "cause": "销售状态未知，无法判定上述缺口是否落在在售/应结算窗口内",
-        "evidence": "sale_state: UNKNOWN；checks[0].status: FAIL 但未提供销售日与在售闸门结果"
+        "cause": "结算核验存在到期缺少核验与状态待核实场次",
+        "evidence": "checks.settlement.status=FAIL，detail：已核验 9 场、未开赛 11 场、到期缺少核验 1 场、状态待核实 3 场；link=supabase-settlement-publisher.yml，checked_at=2026-12-01T20:45:18Z"
       },
       {
-        "cause": "缺少逐场快照与正式站产物证据，无法区分缺失、陈旧与身份冲突",
-        "evidence": "仅提供 settlement 单条检查与工作流链接，无逐场快照、无同销售日公开 main 与正式站产物比对"
+        "cause": "根因未确认（来源失败与结算缺口的成因尚缺逐场快照证据）",
+        "evidence": "现有证据仅给出聚合状态与计数，未提供逐场快照的缺失/陈旧/身份冲突分类明细，无法区分采集延迟、身份冲突或核验流程未完成"
       }
     ],
-    "customer_impact": "UNKNOWN：若缺口场次处于在售或应结算窗口，可能出现赛果展示缺失或陈旧；当前证据不足以确认对会员可见页面的影响范围。",
-    "escalate": false,
+    "customer_impact": "在售期间，正式站展示的统计与结算状态可能不完整或滞后：1 场到期比赛缺少核验结果，3 场状态待核实，来源快照时效未确认，用户可能看到未更新或不确定的赛果/统计信息。",
+    "escalate": true,
     "readonly_review_items": [
-      "只读复核到期缺少核验的 1 场：取该场逐场快照，确认比赛状态、开赛时间与应结算时点",
-      "只读复核状态待核实的 3 场：比对官方赛果来源与快照身份字段，区分缺失/陈旧/身份冲突",
-      "只读确认当前销售日与在售闸门状态，判定缺口是否落在应结算窗口",
-      "只读比对同销售日公开 main 与正式站产物，确认是否存在可见赛果缺失或陈旧"
+      "对 checks.sources 失败项做只读复核：拉取 latest.json 的采集时间与逐场快照，按缺失/陈旧/身份冲突分类，确认是否为采集延迟或身份冲突",
+      "对 1 场到期缺少核验与 3 场状态待核实逐场比对公开快照与正式站产物，确认是否属正常延期/未完赛而非生产故障",
+      "核对同销售日公开 main 与正式站产物是否一致，作为恢复判定依据；补偿仅通过正式生产 public-refresh-audit.yml 的在售与防重闸门执行"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.08125,
-    "remaining_cny": 9.91875,
-    "calls": 17,
+    "spent_cny": 0.086362,
+    "remaining_cny": 9.913638,
+    "calls": 18,
     "exhausted": false,
-    "used_pct": 0.81
+    "used_pct": 0.86
   },
   "usage": {
-    "prompt_tokens": 434,
-    "completion_tokens": 416,
-    "total_tokens": 850,
+    "prompt_tokens": 516,
+    "completion_tokens": 510,
+    "total_tokens": 1026,
     "prompt_tokens_details": {
-      "cached_tokens": 0
+      "cached_tokens": 128
     },
-    "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 434
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 388
   },
-  "cost_cny": 0.004196
+  "cost_cny": 0.005112
 }
