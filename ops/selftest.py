@@ -464,11 +464,13 @@ class TestProductionEvidence(unittest.TestCase):
                                 "matchTimeUTCDate": "2026-11-27T19:00:00Z"},
                     "header": {"status": {"cancelled": True, "started": False, "finished": False,
                                           "reason": {"short": "PP"}}}}
-        with patch.object(production.C, "as_json", return_value=response), patch.object(production.C, "http_get"):
+        with patch.object(production.C, "as_json", return_value=response), patch.object(production.C, "http_get", return_value={"status": 200}):
             event = production.fotmob_fixture_status(match)
             self.assertEqual(event["status"], "POSTPONED")
             self.assertEqual(production.fotmob_fixture_status(dict(match, fotmob_away_team_id=1)), {})
         self.assertEqual(production.settlement_state(dict(match, event_status=event), self.now, 8), "POSTPONED")
+        with patch.object(production.C, "http_get", return_value={"status": 401}):
+            self.assertEqual(production.fotmob_fixture_status(match)["issue"], "FOTMOB_HTTP_401")
 
     def test_inventory_detects_order_duplicate_pending(self):
         doc = {"sale_day": "2026-11-28", "matches": [{"match_no": n} for n in ("008", "003", "008")]}
