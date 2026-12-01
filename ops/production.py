@@ -35,7 +35,10 @@ def fotmob_fixture_status(row):
     if not fixture.isdecimal() or not all(team.isdecimal() for team in teams) or not kickoff:
         return {}
     url = "https://www.fotmob.com/api/data/matchDetails?matchId=" + fixture
-    response = C.as_json(C.http_get(url, timeout=8, retries=0, headers={"User-Agent": "Mozilla/5.0"})) or {}
+    response_http = C.http_get(url, timeout=8, retries=0, headers={"User-Agent": "Mozilla/5.0"})
+    if response_http["status"] != 200:
+        return {"issue": "FOTMOB_HTTP_" + str(response_http["status"]), "url": url}
+    response = C.as_json(response_http) or {}
     general = response.get("general") or {}
     match_time = C.parse_ts(general.get("matchTimeUTCDate"))
     actual_teams = tuple(str((general.get(key) or {}).get("id") or "") for key in ("homeTeam", "awayTeam"))
@@ -53,7 +56,13 @@ def fotmob_fixture_status(row):
     return {"status": state, "source": "FotMob", "url": url} if state else {}
 
 
-def same_result_fixture(fixture, evidence):
+def same_result_fixture(fixture, evidence, day=None):
+    if evidence.get("source") in {"sporttery_official", "qiulaile_lottery_identity"}:
+        identity = evidence.get("fixture_identity") or {}
+        return (bool(day) and identity.get("sale_day") == day
+                and identity.get("match_no") == str(fixture.get("match_no"))
+                and all(identity.get(field) == fixture.get(field)
+                        for field in ("source_id", "source_url", "home", "away", "league", "kickoff")))
     fotmob_id = fixture.get("fotmob_match_id")
     verification = fixture.get("result_verification") or {}
     if not fotmob_id and verification.get("status") == "VERIFIED" and verification.get("source") == "supabase_independent":
@@ -215,7 +224,7 @@ def fixture_sources(row, now, matching_failure=False, cutoff=None, identity_veri
     }
 
 
-def settlement_state(row, now, overdue_hours, evidence=None):
+def settlement_state(row, now, overdue_hours, evidence=None, day=None):
     verification = row.get("result_verification") or {}
     settlement = row.get("settlement") or {}
     event = row.get("event_status") or row.get("match_status") or {}
@@ -233,7 +242,7 @@ def settlement_state(row, now, overdue_hours, evidence=None):
         return "VOID"
     if current & {"POSTPONED", "PP", "延期"}:
         return "POSTPONED"
-    if current & {"CANCELLED", "CANCELED", "取消"}:
+    if current & {"CANCELLED", "CANCELED", "OFFICIAL_CANCELLED", "取消"}:
         return "CANCELLED"
     if current & {"ABANDONED", "ABD", "腰斩"}:
         return "ABANDONED"
@@ -243,7 +252,7 @@ def settlement_state(row, now, overdue_hours, evidence=None):
     if current & {"IN_PROGRESS", "LIVE", "HT"}:
         return "IN_PROGRESS"
     evidence = evidence or {}
-    finished_independent = (same_result_fixture(row, evidence)
+    finished_independent = (same_result_fixture(row, evidence, day)
                             and evidence.get("independent_verified") is True and evidence.get("ft"))
     if finished_independent or current & {"FT", "FINISHED", "COMPLETED", "PENDING_SETTLEMENT", "完赛"}:
         finished = C.parse_ts(event.get("finished_at") or verification.get("finished_at")
@@ -251,6 +260,9 @@ def settlement_state(row, now, overdue_hours, evidence=None):
         if finished is None and kickoff:
             finished = kickoff + timedelta(hours=2)
         return "OVERDUE" if finished and now - finished >= timedelta(hours=overdue_hours) else "FINISHED_PENDING"
+    if (kickoff and now >= kickoff + timedelta(hours=2)
+            and (row.get("prediction") or {}).get("status") == "PREDICTED"):
+        return "DUE_UNVERIFIED"
     return "UNKNOWN"
 
 
@@ -347,7 +359,7 @@ def audit(cfg, now, root="."):
         unknown = [(name, row) for name in paths[1:-1] for row in docs[name].get("matches", [])
                    if row.get("fotmob_match_id") and settlement_state(
                        row, now, cfg["thresholds"]["settlement_overdue_fail_h"],
-                       result_evidence[name].get(str(row.get("match_no")))) == "UNKNOWN"]
+                       result_evidence[name].get(str(row.get("match_no"))), name.split("/")[-1]) in {"UNKNOWN", "DUE_UNVERIFIED"}]
         status_requests = {(name, str(row.get("match_no"))): pool.submit(fotmob_fixture_status, row)
                            for name, row in unknown[:12]}
         statuses = {key: future.result() for key, future in status_requests.items()}
@@ -480,7 +492,8 @@ def audit(cfg, now, root="."):
 
     review = []
     settled = {status: [] for status in ("SETTLED", "NOT_STARTED", "IN_PROGRESS", "FINISHED_PENDING",
-                                        "OVERDUE", "POSTPONED", "CANCELLED", "ABANDONED", "VOID", "UNKNOWN")}
+                                        "OVERDUE", "DUE_UNVERIFIED", "POSTPONED", "CANCELLED", "ABANDONED", "VOID", "UNKNOWN")}
+    settlement_issues = {}
     for name in paths:
         if not name.startswith("sales/") or name.split("/")[-1] > str(day):
             continue
@@ -488,30 +501,41 @@ def audit(cfg, now, root="."):
             number = str(row.get("match_no"))
             evidence = (result_evidence.get(name) or {}).get(number)
             live_status = statuses.get((name, number))
-            if live_status:
+            if live_status and live_status.get("status"):
                 row = {**row, "event_status": live_status}
-            state = settlement_state(row, now, cfg["thresholds"]["settlement_overdue_fail_h"], evidence)
-            fixture = f"{name.split('/')[-1]} / {number}"
+            sale_day = name.split("/")[-1]
+            state = settlement_state(row, now, cfg["thresholds"]["settlement_overdue_fail_h"], evidence, sale_day)
+            fixture = f"{sale_day} / {number}"
             settled.setdefault(state, []).append(fixture)
+            if state in {"DUE_UNVERIFIED", "OVERDUE", "FINISHED_PENDING"}:
+                issues = []
+                if not row.get("fotmob_match_id"):
+                    issues.append("NO_FOTMOB_ID")
+                if live_status and live_status.get("issue"):
+                    issues.append(live_status["issue"])
+                if evidence and evidence.get("independent_verified") is True:
+                    issues.append("VERIFIED_NOT_PUBLISHED")
+                if issues:
+                    settlement_issues[fixture] = issues
             if evidence and evidence.get("independent_verified") is True and evidence.get("ft"):
                 existing = row.get("settlement") or {}
                 if (state not in {"NOT_STARTED", "IN_PROGRESS", "POSTPONED", "CANCELLED", "ABANDONED", "VOID"}
-                        and (not same_result_fixture(row, evidence) or
+                        and (not same_result_fixture(row, evidence, sale_day) or
                              (existing and (existing.get("ft"), existing.get("ht")) !=
                               (evidence.get("ft"), evidence.get("ht"))))):
                     review.append(fixture)
     settlement_runs = runs_by[SETTLEMENT] or []
     last_settlement = max(settlement_runs, key=lambda r: r["created_at"], default={})
-    settle_status = ("FAIL" if set(settled["OVERDUE"]) - set(review) else "WARN" if review else "UNKNOWN"
+    settle_status = ("FAIL" if (set(settled["OVERDUE"]) - set(review) or settled["DUE_UNVERIFIED"]) else "WARN" if review else "UNKNOWN"
                      if settled.get("UNKNOWN") or not any(settled.values()) or runs_by[SETTLEMENT] is None
                      or any(not docs[name] for name in paths[1:-1]) else "PASS")
     states_cn = {"SETTLED": "已核验", "NOT_STARTED": "未开赛", "IN_PROGRESS": "比赛中",
-                 "FINISHED_PENDING": "完赛待核验", "OVERDUE": "确认为完赛且超时",
+                 "FINISHED_PENDING": "完赛待核验", "OVERDUE": "确认为完赛且超时", "DUE_UNVERIFIED": "到期缺少核验",
                  "POSTPONED": "延期", "CANCELLED": "取消", "ABANDONED": "腰斩",
                  "VOID": "官方作废", "UNKNOWN": "状态待核实"}
     out.append(outcome("settlement", "独立赛果核验及异常赛事", settle_status,
                        "；".join(f"{states_cn[k]} {len(v)} 场" for k, v in settled.items()),
-                       states=settled, identity_or_score_review=review, publisher=last_settlement.get("html_url"), checked_at=raw_at,
+                       states=settled, settlement_issues=settlement_issues, identity_or_score_review=review, publisher=last_settlement.get("html_url"), checked_at=raw_at,
                        event_sources={f"{name.split('/')[-1]} / {number}": v for (name, number), v in statuses.items() if v},
                        link=f"https://github.com/{PUBLIC}/actions/workflows/{SETTLEMENT}"))
 
