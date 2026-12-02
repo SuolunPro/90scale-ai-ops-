@@ -1,54 +1,50 @@
 {
   "schema": 2,
-  "generated_at": "2026-12-02T02:45:12Z",
-  "beijing_time": "2026-12-02 10:45:12",
+  "generated_at": "2026-12-02T03:15:22Z",
+  "beijing_time": "2026-12-02 11:15:22",
   "production_repo": "SuolunPro/suolunpro.github.io",
-  "sale_state": "OPEN",
-  "in_sale_window": true,
-  "verdict": "FAIL",
-  "fingerprint": "engine_runs=PASS,engine_fresh=PASS,pool_coverage=UNKNOWN,sources=FAIL,settlement=PASS,site_data_sync=PASS,self_heal=RECOVERED,independent_review=RETIRED,experimental=RETIRED,intelligence=SKIP,handoff=PASS,private_audit=SKIP,endpoints=UNKNOWN",
-  "signature": "sources",
-  "failed": [
-    "sources"
+  "sale_state": "UNCONFIRMED",
+  "in_sale_window": null,
+  "verdict": "WARN",
+  "fingerprint": "engine_runs=PASS,engine_fresh=WARN,pool_coverage=UNKNOWN,sources=PASS,settlement=UNKNOWN,site_data_sync=PASS,self_heal=WARN,independent_review=RETIRED,experimental=RETIRED,intelligence=SKIP,handoff=PASS,private_audit=SKIP,endpoints=UNKNOWN",
+  "signature": "engine_fresh,self_heal",
+  "failed": [],
+  "warned": [
+    "engine_fresh",
+    "self_heal"
   ],
-  "warned": [],
   "checks": [
     {
       "id": "engine_runs",
       "title": "公开主引擎",
       "status": "PASS",
       "severity": "info",
-      "detail": "今日 3 次，成功 2、失败 1、取消 0、运行或排队 0。最近成功结束 2026-12-02T01:26:42Z",
-      "runs_today": 3,
-      "counts": {
-        "failure": 1,
-        "success": 2
-      },
-      "last_success": "2026-12-02T01:26:42Z",
-      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46785763218",
-      "historical_failures": [
-        "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46787868997"
-      ],
-      "checked_at": "2026-12-02T02:45:12Z"
+      "detail": "Actions 运行记录不可用",
+      "runs_today": null,
+      "counts": {},
+      "last_success": null,
+      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/build-engine4.yml",
+      "historical_failures": [],
+      "checked_at": "2026-12-02T03:15:22Z"
     },
     {
       "id": "engine_fresh",
       "title": "在售预测刷新",
-      "status": "PASS",
-      "severity": "info",
-      "detail": "销售窗口 OPEN，公开 main 快照 2026-12-02T01:26:31Z，最近有证据的生产计划点 2026-12-02T09:12:00+08:00",
-      "sale_state": "OPEN",
+      "status": "WARN",
+      "severity": "warn",
+      "detail": "销售窗口 UNCONFIRMED，公开 main 快照 2026-12-02T01:26:31Z，最近有证据的生产计划点 2026-12-02T09:12:00+08:00",
+      "sale_state": "UNCONFIRMED",
       "generated_at": "2026-12-02T01:26:31Z",
       "new_sale_snapshot_missing": false,
-      "receipt_at": "2026-12-02T10:30:22.352921+08:00",
-      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46795525298"
+      "receipt_at": "2026-12-02T11:00:25.168432+08:00",
+      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46799290730"
     },
     {
       "id": "pool_coverage",
       "title": "赛事池完整性",
       "status": "UNKNOWN",
       "severity": "info",
-      "detail": "2026-12-02 正式站 11 场，待预测 0 场，已取证在售赛号 11 个，体彩官方名单待确认",
+      "detail": "2026-12-02 正式站 11 场，待预测 0 场，已取证在售赛号 0 个，体彩官方名单待确认",
       "inventory": {
         "latest": {
           "numbers": [
@@ -132,28 +128,16 @@
         }
       },
       "official": [],
-      "board": [
-        "001",
-        "002",
-        "003",
-        "004",
-        "005",
-        "006",
-        "007",
-        "008",
-        "009",
-        "010",
-        "011"
-      ],
+      "board": [],
       "official_confirmed": false,
-      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46795525298",
-      "checked_at": "2026-12-02T10:30:22.352921+08:00"
+      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46799290730",
+      "checked_at": "2026-12-02T11:00:25.168432+08:00"
     },
     {
       "id": "sources",
       "title": "逐场采集与匹配",
-      "status": "FAIL",
-      "severity": "critical",
+      "status": "PASS",
+      "severity": "info",
       "detail": "统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。",
       "coverage": {
         "体彩普通SP": {
@@ -294,19 +278,7 @@
       },
       "betfair_breakdown": {
         "frozen_missing": [],
-        "eligible_missing": [
-          "001",
-          "002",
-          "003",
-          "004",
-          "005",
-          "006",
-          "007",
-          "008",
-          "009",
-          "010",
-          "011"
-        ],
+        "eligible_missing": [],
         "repairs": [
           {
             "kind": "betfair",
@@ -374,7 +346,7 @@
     {
       "id": "settlement",
       "title": "独立赛果核验及异常赛事",
-      "status": "PASS",
+      "status": "UNKNOWN",
       "severity": "info",
       "detail": "已核验 13 场；未开赛 11 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场",
       "states": {
@@ -418,8 +390,8 @@
       },
       "settlement_issues": {},
       "identity_or_score_review": [],
-      "publisher": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46787246686",
-      "checked_at": "2026-12-02T02:45:12Z",
+      "publisher": null,
+      "checked_at": "2026-12-02T03:15:22Z",
       "event_sources": {},
       "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/supabase-settlement-publisher.yml"
     },
@@ -433,29 +405,30 @@
         "latest": true,
         "sales/2026-12-02": true
       },
-      "ref": "fe9b6d78d1a20971824f206881a8c2fa1019b598",
+      "ref": "996d0462039cded6428fbcf907340ca50578feeb",
       "link": "https://suolunpro.github.io/data/engine4/latest.json",
       "compared_paths": {
         "latest": [
-          "https://github.com/SuolunPro/suolunpro.github.io/blob/fe9b6d78d1a20971824f206881a8c2fa1019b598/data/engine4/latest.json",
+          "https://github.com/SuolunPro/suolunpro.github.io/blob/996d0462039cded6428fbcf907340ca50578feeb/data/engine4/latest.json",
           "https://suolunpro.github.io/data/engine4/latest.json"
         ],
         "sales/2026-12-02": [
-          "https://github.com/SuolunPro/suolunpro.github.io/blob/fe9b6d78d1a20971824f206881a8c2fa1019b598/data/engine4/sales/2026-12-02.json",
+          "https://github.com/SuolunPro/suolunpro.github.io/blob/996d0462039cded6428fbcf907340ca50578feeb/data/engine4/sales/2026-12-02.json",
           "https://suolunpro.github.io/data/engine4/sales/2026-12-02.json"
         ]
       },
       "generated_at": "2026-12-02T01:26:31.098372+00:00",
-      "checked_at": "2026-12-02T02:45:12Z"
+      "checked_at": "2026-12-02T03:15:22Z"
     },
     {
       "id": "self_heal",
       "title": "公开自检自愈",
-      "status": "RECOVERED",
-      "severity": "info",
-      "detail": "公开审计回执 1 份，恢复证据 1 项",
+      "status": "WARN",
+      "severity": "warn",
+      "detail": "公开审计回执 1 份，恢复证据 0 项",
       "recovery": {
-        "recovered": [
+        "recovered": [],
+        "unverified": [
           {
             "kind": "forecast",
             "slot": "2026-12-02T09:12:00+08:00",
@@ -466,9 +439,7 @@
             "receipt": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46785763218",
             "audit_id": "46785708785",
             "published_at": "2026-12-02T01:26:31.098372+00:00"
-          }
-        ],
-        "unverified": [
+          },
           {
             "kind": "betfair",
             "slot": "2026-12-02T09:12:00+08:00",
@@ -712,7 +683,7 @@
           }
         }
       },
-      "publication_status": "verified",
+      "publication_status": "sale_unconfirmed",
       "snapshot_issues": {},
       "betfair": {
         "main/latest": {
@@ -729,19 +700,7 @@
             "010",
             "011"
           ],
-          "eligible_missing": [
-            "001",
-            "002",
-            "003",
-            "004",
-            "005",
-            "006",
-            "007",
-            "008",
-            "009",
-            "010",
-            "011"
-          ]
+          "eligible_missing": []
         },
         "pages/latest": {
           "missing": [
@@ -757,19 +716,7 @@
             "010",
             "011"
           ],
-          "eligible_missing": [
-            "001",
-            "002",
-            "003",
-            "004",
-            "005",
-            "006",
-            "007",
-            "008",
-            "009",
-            "010",
-            "011"
-          ]
+          "eligible_missing": []
         },
         "main/sales/2026-12-02": {
           "missing": [
@@ -785,19 +732,7 @@
             "010",
             "011"
           ],
-          "eligible_missing": [
-            "001",
-            "002",
-            "003",
-            "004",
-            "005",
-            "006",
-            "007",
-            "008",
-            "009",
-            "010",
-            "011"
-          ]
+          "eligible_missing": []
         },
         "pages/sales/2026-12-02": {
           "missing": [
@@ -813,23 +748,11 @@
             "010",
             "011"
           ],
-          "eligible_missing": [
-            "001",
-            "002",
-            "003",
-            "004",
-            "005",
-            "006",
-            "007",
-            "008",
-            "009",
-            "010",
-            "011"
-          ]
+          "eligible_missing": []
         }
       },
-      "receipt_at": "2026-12-02T10:30:22.352921+08:00",
-      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46795525298"
+      "receipt_at": "2026-12-02T11:00:25.168432+08:00",
+      "link": "https://github.com/SuolunPro/suolunpro.github.io/actions/runs/46799290730"
     },
     {
       "id": "independent_review",
@@ -863,7 +786,7 @@
       "counts": {
         "done": 5
       },
-      "checked_at": "2026-12-02T02:45:12Z",
+      "checked_at": "2026-12-02T03:15:22Z",
       "link": "https://github.com/SuolunPro/90scale-ai-ops-/tree/main/tasks"
     },
     {
@@ -875,7 +798,7 @@
       "counts": {},
       "residual_workflows": {},
       "billed_minutes": null,
-      "checked_at": "2026-12-02T02:45:12Z",
+      "checked_at": "2026-12-02T03:15:22Z",
       "link": "https://github.com/SuolunPro/90scale-engine/actions"
     },
     {
@@ -889,8 +812,8 @@
           "id": "sporttery",
           "name": "体彩官方接口",
           "http": 567,
-          "bytes": 7351,
-          "elapsed_ms": 1892,
+          "bytes": 7352,
+          "elapsed_ms": 1484,
           "status": "UNKNOWN",
           "error": "HTTP 567",
           "link": "https://webapi.sporttery.cn/gateway/jc/football/getMatchCalculatorV1.qry?channel=c&poolCode=had,hhad,crs,ttg,hafu"
@@ -910,7 +833,7 @@
           "name": "FotMob",
           "http": 401,
           "bytes": 0,
-          "elapsed_ms": 458,
+          "elapsed_ms": 179,
           "status": "UNKNOWN",
           "error": "HTTP 401",
           "link": "https://www.fotmob.com/api/data/matches?date=20261202"
@@ -919,14 +842,14 @@
           "id": "okooo",
           "name": "澳客竞彩",
           "http": 200,
-          "bytes": 138623,
-          "elapsed_ms": 1208,
+          "bytes": 138624,
+          "elapsed_ms": 996,
           "status": "PASS",
           "error": null,
           "link": "https://www.okooo.com/jingcai/2026-12-02/"
         }
       ],
-      "checked_at": "2026-12-02T02:45:12Z"
+      "checked_at": "2026-12-02T03:15:22Z"
     }
   ],
   "budget": {
@@ -943,10 +866,10 @@
     "updated_at": "2026-12-02T02:15:37+00:00"
   },
   "runner": {
-    "host": "runnervm3lb7s",
+    "host": "ip-10-0-137-22",
     "python": "3.12.16",
     "ci": true,
-    "run_id": "46797404648",
+    "run_id": "46801174175",
     "repo": "SuolunPro/90scale-ai-ops-"
   }
 }
