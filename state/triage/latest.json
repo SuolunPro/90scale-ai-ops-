@@ -1,51 +1,48 @@
 {
-  "at": "2026-12-02T20:00:42Z",
+  "at": "2026-12-02T21:30:36Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查为 FAIL：已核验 8 场中有 1 场到期缺少核验、5 场状态待核实，另有 6 场未开赛。销售状态为 UNKNOWN，无法确认是否处于在售窗口，因此不能判定该缺失是否落在应结算范围内。端点可达性与工作流运行过程不作为恢复依据；当前缺少同销售日公开 main 与正式站产物的逐场快照证据，根因未确认。",
+    "summary": "结算检查 FAIL：9 场已核验中，4 场到期缺少核验、5 场状态待核实；但 sale_state 为 UNKNOWN，且缺少逐场快照与正式站产物证据，无法确认是否属于生产故障。按只读诊断规则，根因未确认，需复核。",
     "root_causes": [
       {
-        "cause": "到期缺少核验 1 场，且 5 场状态待核实，逐场快照未能区分缺失、陈旧与身份冲突",
-        "evidence": "checks[0].detail：已核验 8 场；未开赛 6 场；到期缺少核验 1 场；状态待核实 5 场；checked_at 2026-12-02T20:00:15Z"
+        "cause": "结算核验覆盖不足：到期缺少核验 4 场、状态待核实 5 场，可能为核验流程滞后或数据源未回填",
+        "evidence": "checks[0].detail：已核验 9 场；到期缺少核验 4 场；状态待核实 5 场；checked_at 2026-12-02T21:30:18Z"
       },
       {
-        "cause": "销售状态 UNKNOWN，无法确认该到期场次是否处于在售/应结算窗口，故不能排除正常停售或延期未完赛等非故障情形",
-        "evidence": "sale_state=UNKNOWN；checks[0].detail 中延期 0 场、取消 0 场、腰斩 0 场、官方作废 0 场，但状态待核实 5 场"
+        "cause": "销售状态未知，无法判定上述缺口是否影响在售生产",
+        "evidence": "sale_state=UNKNOWN；仅有 settlement 一项检查，无逐场快照、无正式站产物证据"
       }
     ],
-    "customer_impact": "UNKNOWN：若该到期场次属在售范围，可能出现该场结算结果未及时公开，影响会员查看赛果；因销售状态未确认且 5 场状态待核实，暂无法量化受影响场次与用户范围。",
-    "escalate": {
-      "required": true,
-      "reason": "结算 FAIL 且销售状态 UNKNOWN，根因未确认，需只读复核后再决定是否经正式生产 public-refresh-audit.yml 走补偿闸门",
-      "readonly_review_items": [
-        "核对 2026-12-02 至 2026-12-03 销售日公开 main 与正式站产物的逐场快照，确认到期缺少核验场次的比赛 ID 与开赛时间",
-        "确认该场次销售状态（在售/停售/延期/取消），区分缺失、陈旧与身份冲突",
-        "核对 5 场状态待核实场次的官方状态来源，排除延期未完赛与正常停售",
-        "如确认属在售且应结算，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测"
-      ]
-    }
+    "customer_impact": "UNKNOWN：结算核验缺口可能影响相关场次赛果展示的时效性，但因 sale_state 未知且缺少逐场快照与正式站产物证据，无法确认对用户的实际影响范围。",
+    "escalate": false,
+    "readonly_review_items": [
+      "获取 4 场到期缺少核验与 5 场状态待核实场次的逐场快照，区分缺失、陈旧、身份冲突",
+      "确认当前 sale_state 及在售场次清单，判断缺口是否落在在售范围",
+      "核对同销售日正式站产物与公开 main 是否一致，作为恢复判定依据",
+      "如确需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.12036,
-    "remaining_cny": 9.87964,
-    "calls": 26,
+    "spent_cny": 0.12418,
+    "remaining_cny": 9.87582,
+    "calls": 27,
     "exhausted": false,
-    "used_pct": 1.2
+    "used_pct": 1.24
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 543,
-    "total_tokens": 977,
+    "completion_tokens": 369,
+    "total_tokens": 803,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.005212
+  "cost_cny": 0.00382
 }
