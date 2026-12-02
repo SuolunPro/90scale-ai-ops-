@@ -34,6 +34,34 @@ jobs:
             exit 1
           fi
           gh workflow run public-refresh-audit.yml --repo SuolunPro/suolunpro.github.io --ref main -f external_tick=true
+  settlement-heartbeat:
+    name: 补偿公开赛果核验
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'external_tick'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency:
+      group: production-settlement-heartbeat
+      cancel-in-progress: false
+    steps:
+      - name: 赛果发布超过十分钟未运行时派发
+        env:
+          GH_TOKEN: ${{ secrets.ENGINE4_REPAIR_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo=SuolunPro/suolunpro.github.io
+          workflow=supabase-settlement-publisher.yml
+          runs=$(gh api "repos/$repo/actions/workflows/$workflow/runs?per_page=10")
+          cutoff=$(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          if jq -e --arg cutoff "$cutoff" '
+            any(.workflow_runs[];
+              .status == "queued" or .status == "pending" or .status == "in_progress" or
+              ((.run_started_at // .created_at) >= $cutoff and .conclusion != "skipped" and .conclusion != "cancelled"))
+          ' <<< "$runs" > /dev/null; then
+            echo '赛果发布任务最近已运行或正在排队'
+            exit 0
+          fi
+          gh workflow run "$workflow" --repo "$repo" --ref main
+          echo '赛果补偿派发已受理'
   inspect:
     name: 只读巡检
     concurrency:
