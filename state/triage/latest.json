@@ -1,44 +1,43 @@
 {
-  "at": "2026-12-02T01:15:32Z",
+  "at": "2026-12-02T02:15:34Z",
   "verdict": "FAIL",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，唯一检查项 sources 为 FAIL：正式快照 latest.json 的采集时间为 2026-12-01T17:42:38Z，距本次诊断（2026-12-02 09:15:13 北京时间，即 2026-12-02T01:15:13Z）约 7.5 小时，且 HTTP 可达性仅证明端点可达，不证明资料时效。因证据仅含单一 FAIL 项与一个快照时间戳，缺少逐场快照、缺失/陈旧/身份冲突的区分明细，根因未确认，判定为 UNKNOWN 并列为只读复核项。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，唯一检查项 sources 为 FAIL：正式快照 latest.json 的 HTTP 可达性已独立记录，但资料时效以采集时间为准，当前证据不足以区分缺失、陈旧或身份冲突。端点可达不等于数据可用，故维持 FAIL；根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：sources 检查 FAIL 的具体成因未确认。现有证据仅显示正式快照 latest.json 采集时间为 2026-12-01T17:42:38.068569+00:00，检查时间 2026-12-01T17:42:38Z，无法据此区分是逐场快照缺失、陈旧还是身份冲突。",
-        "evidence": "checks[id=sources].status=FAIL；checks[id=sources].link=https://suolunpro.github.io/data/engine4/latest.json；checks[id=sources].checked_at=2026-12-01T17:42:38.068569+00:00；detail 明确 HTTP 可达性独立记录、资料时效以采集时间为准"
+        "cause": "UNKNOWN：sources 检查 FAIL，但现有证据仅给出正式快照链接与采集时间，未提供逐场快照比对结果，无法判定是数据缺失、陈旧还是身份冲突",
+        "evidence": "checks[id=sources].status=FAIL；detail 明确 HTTP 可达性独立记录、资料时效以采集时间为准；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-02T01:26:31.098372+00:00；sale_state=OPEN"
       }
     ],
-    "customer_impact": "在售 OPEN 状态下，正式站引擎快照资料时效未通过校验，用户可能看到非最新或与逐场快照不一致的展示内容；具体影响范围（哪些场次、缺失还是陈旧）因证据不足无法量化，暂记 UNKNOWN。",
+    "customer_impact": "在售期间正式快照资料时效未通过，用户可能看到缺失或过期的引擎数据；因根因未确认，具体影响范围（哪些场次、缺失还是陈旧）为 UNKNOWN。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核：拉取 latest.json 及其引用的逐场快照，逐场比对采集时间与销售日，区分缺失、陈旧、身份冲突三类情形",
-      "只读复核：确认 2026-12-01T17:42:38Z 采集时间是否落在当前销售日应有的更新窗口内",
-      "只读复核：核对正式站公开 main 产物与 latest.json 是否同销售日一致，作为后续恢复判定的证据基础",
-      "如确认需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作"
+      "对 latest.json 做逐场快照比对，区分缺失、陈旧、身份冲突三类情形",
+      "核对采集时间 2026-12-02T01:26:31Z 与北京时 2026-12-02 10:15:15 之间是否存在采集滞后",
+      "确认正式站产物与公开 main 在同一销售日是否一致（仅只读核对，不触发任何补偿）"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.102932,
-    "remaining_cny": 9.897068,
-    "calls": 22,
+    "spent_cny": 0.106522,
+    "remaining_cny": 9.893478,
+    "calls": 23,
     "exhausted": false,
-    "used_pct": 1.03
+    "used_pct": 1.07
   },
   "usage": {
     "prompt_tokens": 359,
-    "completion_tokens": 537,
-    "total_tokens": 896,
+    "completion_tokens": 359,
+    "total_tokens": 718,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 359
   },
-  "cost_cny": 0.005014
+  "cost_cny": 0.00359
 }
