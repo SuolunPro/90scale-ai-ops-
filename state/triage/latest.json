@@ -1,48 +1,48 @@
 {
-  "at": "2026-12-03T22:00:43Z",
+  "at": "2026-12-03T23:00:33Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：12 场已核验中 3 场到期缺少核验，但 sale_state 为 UNKNOWN，且缺少逐场快照与同销售日公开 main/正式站产物证据，无法确认是否构成生产故障。",
+    "summary": "结算检查 FAIL：13 场已核验中 2 场到期缺少核验，但 sale_state 为 UNKNOWN，且缺少逐场快照与正式站产物证据，无法确认是否构成生产故障。",
     "root_causes": [
       {
-        "cause": "到期缺少核验 3 场（settlement 检查 FAIL）",
-        "evidence": "checks[0].detail：已核验 12 场，到期缺少核验 3 场；checked_at 2026-12-03T22:00:13Z；link 指向 supabase-settlement-publisher.yml"
+        "cause": "结算发布链路存在到期未核验场次（2 场），可能为核验/发布延迟或数据源缺失",
+        "evidence": "checks.settlement.status=FAIL，detail 显示“到期缺少核验 2 场”，checked_at=2026-12-03T23:00:19Z，链接为 supabase-settlement-publisher.yml"
       },
       {
-        "cause": "销售状态未知，无法判定是否在售期间受影响",
-        "evidence": "sale_state=UNKNOWN，缺少同销售日公开 main 与正式站产物证据"
+        "cause": "销售状态未知，无法判定该 FAIL 是否落在在售窗口内，故不能定性为生产故障",
+        "evidence": "sale_state=UNKNOWN；仅有 settlement 一项检查，无逐场快照、无正式站产物证据"
       }
     ],
-    "customer_impact": "UNKNOWN：3 场到期缺少核验可能导致对应场次结算/展示滞后，但缺少逐场快照与正式站产物证据，无法确认客户可见影响范围。",
-    "escalate": true,
+    "customer_impact": "UNKNOWN：若 2 场到期未核验发生在在售窗口，可能导致对应场次结算/赛果展示滞后；当前证据不足以确认用户可见影响。",
+    "escalate": false,
     "readonly_review_items": [
-      "只读复核 3 场到期缺少核验的具体场次 ID、开赛时间与当前核验状态（逐场快照）",
-      "只读核对同销售日公开 main 分支与正式站产物是否一致",
-      "只读确认 sale_state 实际取值（在售/停售）以判定影响面"
-    ],
-    "note": "补偿入口仅为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作。"
+      "只读复核 supabase-settlement-publisher.yml 最近一次运行日志，定位 2 场“到期缺少核验”的具体场次 ID 与缺失环节（数据源/身份匹配/发布）",
+      "只读拉取这 2 场的逐场快照，区分缺失、陈旧、身份冲突",
+      "只读确认当前 sale_state 与销售日窗口，判断 FAIL 是否处于在售期",
+      "只读比对正式站产物与公开 main 同销售日证据，确认是否存在可见结算滞后"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.183516,
-    "remaining_cny": 9.816484,
-    "calls": 39,
+    "spent_cny": 0.1872,
+    "remaining_cny": 9.8128,
+    "calls": 40,
     "exhausted": false,
-    "used_pct": 1.84
+    "used_pct": 1.87
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 330,
-    "total_tokens": 764,
+    "completion_tokens": 352,
+    "total_tokens": 786,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.003508
+  "cost_cny": 0.003684
 }
