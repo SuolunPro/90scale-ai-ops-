@@ -1,43 +1,51 @@
 {
-  "at": "2026-12-03T01:15:33Z",
+  "at": "2026-12-03T02:15:42Z",
   "verdict": "FAIL",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售（OPEN）状态下，唯一检查项 sources 为 FAIL：正式快照 latest.json 的采集时间为 2026-12-02T17:27:49Z，距本次诊断（2026-12-03 09:15:13 北京时间，即 01:15:13Z）约 7 小时 47 分，且检查明细未给出逐场快照的缺失、陈旧或身份冲突分类，也未记录 HTTP 可达性结果。依据现有证据只能确认正式快照资料时效异常，无法确认根因，故根因记为 UNKNOWN，并提出只读复核项。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在 2026-12-03 10:15（北京时间）销售状态为 OPEN 时，整体判定为 FAIL。sources 检查为 FAIL，但给出的 detail 只说明统计口径与 HTTP 可达性独立记录，未提供逐场快照层面的缺失、陈旧或身份冲突证据，因此根因未确认。self_heal 为 WARN：公开审计回执 1 份、恢复证据 0 项，publication_status 为 prediction_pending，说明恢复所需的同销售日公开 main 与正式站产物证据尚未出现。运行成功与派发请求仅为过程，不构成恢复。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：正式快照 sources 检查 FAIL，但证据仅含单一采集时间戳，未提供逐场快照的缺失、陈旧、身份冲突分类，也未记录 HTTP 可达性，无法区分是采集链路中断、快照未更新还是身份冲突。",
-        "evidence": "checks[0].id=sources, status=FAIL, checked_at=2026-12-02T17:27:49.355318+00:00；link=https://suolunpro.github.io/data/engine4/latest.json；detail 仅说明“HTTP 可达性独立记录，资料时效以采集时间为准”，未附可达性结果与逐场快照明细。"
+        "cause": "sources 检查 FAIL 的具体成因未确认：证据仅指向正式快照 latest.json 与统计口径说明，未附逐场快照对比，无法区分缺失、陈旧或身份冲突",
+        "evidence": "checks[sources].status=FAIL, detail=统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。, link=https://suolunpro.github.io/data/engine4/latest.json, checked_at=2026-12-03T02:04:50.070032+00:00",
+        "confidence": "UNKNOWN"
+      },
+      {
+        "cause": "恢复证据缺失：公开审计回执存在但恢复证据 0 项，发布状态为 prediction_pending，未达同销售日公开 main 与正式站产物证据要求",
+        "evidence": "checks[self_heal].status=WARN, detail=公开审计回执 1 份，恢复证据 0 项, publication_status=prediction_pending, receipt_at=2026-12-03T10:00:49.651148+08:00, link=https://github.com/SuolunPro/suolunpro.github.io/actions/runs/47016191468",
+        "confidence": "CONFIRMED"
       }
     ],
-    "customer_impact": "在售状态下正式站资料时效异常，用户可能看到约 7 小时 47 分前的旧快照；因缺少逐场快照分类，无法判断是否影响具体场次展示或是否存在身份冲突，影响范围 UNKNOWN。",
+    "customer_impact": "销售状态 OPEN 期间，正式站数据源被判定 FAIL，客户可能看到缺失、陈旧或身份不一致的逐场内容；具体影响范围因缺少逐场快照证据而无法量化，暂记 UNKNOWN。self_heal 为 WARN 且恢复证据为 0，说明尚无证据表明客户侧已恢复正常。",
     "escalate": true,
-    "read_only_review_items": [
-      "只读复核正式生产 public-refresh-audit.yml 最近一次运行记录及其在售与防重闸门结果，确认是否已派发或阻断刷新。",
-      "只读复核 https://suolunpro.github.io/data/engine4/latest.json 的 HTTP 可达性与响应头/内容时间戳，区分可达但陈旧与不可达。",
-      "只读复核同销售日公开 main 分支与正式站产物中 latest.json 的采集时间与逐场快照，判定缺失、陈旧或身份冲突类别。"
+    "readonly_review_items": [
+      "对 https://suolunpro.github.io/data/engine4/latest.json 做逐场快照比对，区分缺失、陈旧与身份冲突三类问题并计数",
+      "核对 checked_at 2026-12-03T02:04:50Z 采集批次与当前销售日的一致性，确认是否为跨日陈旧",
+      "复核 actions/runs/47016191468 回执内容，确认 prediction_pending 的阻塞点，仅做只读核查",
+      "确认是否已有同销售日公开 main 与正式站产物证据；若无，维持 WARN 不判定恢复",
+      "如需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.136412,
-    "remaining_cny": 9.863588,
-    "calls": 30,
+    "spent_cny": 0.142662,
+    "remaining_cny": 9.857338,
+    "calls": 31,
     "exhausted": false,
-    "used_pct": 1.36
+    "used_pct": 1.43
   },
   "usage": {
-    "prompt_tokens": 359,
-    "completion_tokens": 488,
-    "total_tokens": 847,
+    "prompt_tokens": 469,
+    "completion_tokens": 664,
+    "total_tokens": 1133,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 359
+    "prompt_cache_miss_tokens": 469
   },
-  "cost_cny": 0.004622
+  "cost_cny": 0.00625
 }
