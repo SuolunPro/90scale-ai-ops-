@@ -1,44 +1,43 @@
 {
-  "at": "2026-12-02T23:00:39Z",
+  "at": "2026-12-03T01:15:33Z",
   "verdict": "FAIL",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，唯一检查项 sources 为 FAIL，但证据仅显示统计来自正式快照、HTTP 可达性与资料时效分离记录，未给出具体缺失、陈旧或身份冲突的逐场快照明细，根因未确认。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售（OPEN）状态下，唯一检查项 sources 为 FAIL：正式快照 latest.json 的采集时间为 2026-12-02T17:27:49Z，距本次诊断（2026-12-03 09:15:13 北京时间，即 01:15:13Z）约 7 小时 47 分，且检查明细未给出逐场快照的缺失、陈旧或身份冲突分类，也未记录 HTTP 可达性结果。依据现有证据只能确认正式快照资料时效异常，无法确认根因，故根因记为 UNKNOWN，并提出只读复核项。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：sources 检查 FAIL 的具体原因未在证据中展开，无法区分是快照缺失、资料陈旧还是身份冲突",
-        "evidence": "checks[0].status=FAIL，detail 仅说明“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准”，未提供逐场快照对比或缺失/陈旧/冲突计数"
+        "cause": "UNKNOWN：正式快照 sources 检查 FAIL，但证据仅含单一采集时间戳，未提供逐场快照的缺失、陈旧、身份冲突分类，也未记录 HTTP 可达性，无法区分是采集链路中断、快照未更新还是身份冲突。",
+        "evidence": "checks[0].id=sources, status=FAIL, checked_at=2026-12-02T17:27:49.355318+00:00；link=https://suolunpro.github.io/data/engine4/latest.json；detail 仅说明“HTTP 可达性独立记录，资料时效以采集时间为准”，未附可达性结果与逐场快照明细。"
       }
     ],
-    "customer_impact": "在售期间正式站数据源检查未通过，存在用户看到缺失或陈旧统计的风险；因缺少逐场快照证据，实际影响范围 UNKNOWN。",
+    "customer_impact": "在售状态下正式站资料时效异常，用户可能看到约 7 小时 47 分前的旧快照；因缺少逐场快照分类，无法判断是否影响具体场次展示或是否存在身份冲突，影响范围 UNKNOWN。",
     "escalate": true,
-    "readonly_review_items": [
-      "只读复核正式快照 data/engine4/latest.json 的采集时间与销售日是否一致，确认是否陈旧",
-      "只读比对逐场快照与 latest.json 的场次覆盖，区分缺失、陈旧、身份冲突三类",
-      "只读确认 HTTP 200 可达性与资料时效的独立记录，避免将可达误判为数据新鲜"
-    ],
-    "compensation_entry": "正式生产 public-refresh-audit.yml（由其执行在售与防重闸门）"
+    "read_only_review_items": [
+      "只读复核正式生产 public-refresh-audit.yml 最近一次运行记录及其在售与防重闸门结果，确认是否已派发或阻断刷新。",
+      "只读复核 https://suolunpro.github.io/data/engine4/latest.json 的 HTTP 可达性与响应头/内容时间戳，区分可达但陈旧与不可达。",
+      "只读复核同销售日公开 main 分支与正式站产物中 latest.json 的采集时间与逐场快照，判定缺失、陈旧或身份冲突类别。"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.13179,
-    "remaining_cny": 9.86821,
-    "calls": 29,
+    "spent_cny": 0.136412,
+    "remaining_cny": 9.863588,
+    "calls": 30,
     "exhausted": false,
-    "used_pct": 1.32
+    "used_pct": 1.36
   },
   "usage": {
     "prompt_tokens": 359,
-    "completion_tokens": 313,
-    "total_tokens": 672,
+    "completion_tokens": 488,
+    "total_tokens": 847,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 359
   },
-  "cost_cny": 0.003222
+  "cost_cny": 0.004622
 }
