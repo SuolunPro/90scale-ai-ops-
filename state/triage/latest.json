@@ -1,48 +1,45 @@
 {
-  "at": "2026-12-03T03:15:30Z",
-  "verdict": "WARN",
-  "signature": "engine_fresh,self_heal",
+  "at": "2026-12-03T03:30:46Z",
+  "verdict": "FAIL",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "只读诊断结论：WARN，非生产故障。销售状态 UNCONFIRMED，公开 main 快照 2026-12-03T02:04:50Z 与最近有证据的生产计划点 2026-12-03T09:12:00+08:00 之间存在时间差，但销售窗口未确认，无法据此判定引擎陈旧或缺失；自愈项仅有 1 份公开审计回执、恢复证据 0 项，属过程证据不足，不构成故障。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售期（OPEN）唯一检查项 sources 为 FAIL：正式快照 latest.json 的采集时效不达标，HTTP 可达性不能作为资料新鲜的证据。根因尚未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "销售窗口 UNCONFIRMED，无法将公开 main 快照时间与生产计划点的时间差归因为引擎陈旧或缺失",
-        "evidence": "checks.engine_fresh: status=WARN, sale_state=UNCONFIRMED, 公开 main 快照 2026-12-03T02:04:50Z，最近有证据的生产计划点 2026-12-03T09:12:00+08:00，link=actions/runs/47024210249"
-      },
-      {
-        "cause": "自愈/恢复证据不足：仅 1 份公开审计回执，恢复证据 0 项，publication_status=sale_unconfirmed",
-        "evidence": "checks.self_heal: status=WARN, 公开审计回执 1 份，恢复证据 0 项，receipt_at=2026-12-03T11:00:25.248313+08:00, snapshot_issues={}"
+        "cause": "正式快照 data/engine4/latest.json 的采集时间陈旧或缺失，导致 sources 时效检查 FAIL（HTTP 200 仅说明端点可达，不代表资料新鲜）",
+        "evidence": "checks[sources].status=FAIL，detail 明确“HTTP 可达性独立记录，资料时效以采集时间为准”，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-03T03:17:15Z；verdict=FAIL，sale_state=OPEN"
       }
     ],
-    "customer_impact": "当前无已确认的客户影响。销售状态未确认，端点可达性未作为健康依据；未观察到缺失、陈旧或身份冲突的逐场快照证据，故不判定为对外可见故障。",
-    "escalate": false,
+    "customer_impact": "在售期 OPEN 下正式站快照时效不达标，会员可能看到陈旧或缺失的逐场数据；具体影响范围（哪些场次、缺失还是陈旧）证据不足，UNKNOWN。",
+    "escalate": true,
     "readonly_review_items": [
-      "确认 2026-12-03 当日销售窗口状态（在售/停售/延期），以判定 main 快照时间差是否属正常停售或延期未完赛",
-      "核对 2026-12-03T09:12:00+08:00 生产计划点对应的公开 main 产物是否已发布，区分缺失与陈旧",
-      "补充同销售日公开 main 与正式站产物的恢复证据，当前恢复证据 0 项，不足以判定 RECOVERED",
-      "复核公开审计回执仅 1 份的原因，确认是否为正常派发节奏而非审计链路中断"
-    ]
+      "只读拉取 latest.json 原始内容，核对采集时间戳与当前北京时间 2026-12-03 11:30 的差值，判定是缺失还是陈旧",
+      "只读比对逐场快照与 latest.json 的场次覆盖，区分缺失、陈旧、身份冲突三类",
+      "只读确认正式生产 public-refresh-audit.yml 最近一次运行的在售与防重闸门结果（仅查看，不触发）",
+      "只读核对同销售日公开 main 与正式站产物是否一致，作为恢复判定依据"
+    ],
+    "note": "唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.147836,
-    "remaining_cny": 9.852164,
-    "calls": 32,
+    "spent_cny": 0.15173,
+    "remaining_cny": 9.84827,
+    "calls": 33,
     "exhausted": false,
-    "used_pct": 1.48
+    "used_pct": 1.52
   },
   "usage": {
-    "prompt_tokens": 527,
-    "completion_tokens": 515,
-    "total_tokens": 1042,
+    "prompt_tokens": 359,
+    "completion_tokens": 397,
+    "total_tokens": 756,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 527
+    "prompt_cache_miss_tokens": 359
   },
-  "cost_cny": 0.005174
+  "cost_cny": 0.003894
 }
