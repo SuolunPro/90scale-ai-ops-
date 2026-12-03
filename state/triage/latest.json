@@ -1,52 +1,48 @@
 {
-  "at": "2026-12-03T21:45:35Z",
+  "at": "2026-12-03T22:00:43Z",
   "verdict": "FAIL",
-  "signature": "sources",
+  "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "生产判定 FAIL：销售窗口 OPEN 下，正式站数据快照停留在 2026-12-03T21:33:14Z，新销售日（北京时间 2026-12-04）今日快照缺失，sources 检查为 FAIL。engine_fresh 为 WARN，最近有证据的生产计划点未知，无法确认今日计划是否已生成。HTTP 200 仅说明端点可达，不构成新鲜度证据。",
+    "summary": "结算检查 FAIL：12 场已核验中 3 场到期缺少核验，但 sale_state 为 UNKNOWN，且缺少逐场快照与同销售日公开 main/正式站产物证据，无法确认是否构成生产故障。",
     "root_causes": [
       {
-        "cause": "新销售日公开快照缺失：正式站 latest.json 采集时间为 2026-12-03T21:33:14Z，早于当前销售日，今日快照未出现",
-        "evidence": "checks.sources.status=FAIL，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-03T21:33:14.126105+00:00；checks.engine_fresh.detail 明确“今日快照缺失”"
+        "cause": "到期缺少核验 3 场（settlement 检查 FAIL）",
+        "evidence": "checks[0].detail：已核验 12 场，到期缺少核验 3 场；checked_at 2026-12-03T22:00:13Z；link 指向 supabase-settlement-publisher.yml"
       },
       {
-        "cause": "生产计划点不可确认：最近有证据的生产计划点未知，无法判断今日计划是否已生成或仅未发布",
-        "evidence": "checks.engine_fresh.status=WARN，detail=“最近有证据的生产计划点 未知，新销售日已确认开售，今日快照缺失”，link=actions/runs/47207084357"
-      },
-      {
-        "cause": "根因未确认：现有证据仅能定位到快照缺失与计划点未知，无法区分是发布链路未产出、产物未同步还是身份/路径冲突",
-        "evidence": "checks 中无逐场快照比对结果，无同销售日公开 main 与正式站产物对照证据；engine_fresh 与 sources 均未给出缺失/陈旧/身份冲突的逐场区分"
+        "cause": "销售状态未知，无法判定是否在售期间受影响",
+        "evidence": "sale_state=UNKNOWN，缺少同销售日公开 main 与正式站产物证据"
       }
     ],
-    "customer_impact": "销售窗口 OPEN 期间，客户在正式站看到的仍是上一销售日快照，今日在售内容不可见或不可用；端点可达但数据陈旧，属可见的销售日数据缺口。影响范围限于公开快照展示，不涉及会员、算法或赛果。",
+    "customer_impact": "UNKNOWN：3 场到期缺少核验可能导致对应场次结算/展示滞后，但缺少逐场快照与正式站产物证据，无法确认客户可见影响范围。",
     "escalate": true,
     "readonly_review_items": [
-      "只读比对同销售日公开 main 分支产物与正式站 latest.json，确认是未产出、未同步还是路径/身份冲突",
-      "只读核查 actions/runs/47207084357 的产物与时间戳，确认最近生产计划点",
-      "只读确认正式生产 public-refresh-audit.yml 的在售与防重闸门当前状态，不触发任何写操作"
+      "只读复核 3 场到期缺少核验的具体场次 ID、开赛时间与当前核验状态（逐场快照）",
+      "只读核对同销售日公开 main 分支与正式站产物是否一致",
+      "只读确认 sale_state 实际取值（在售/停售）以判定影响面"
     ],
-    "compensation_entry": "正式生产 public-refresh-audit.yml（由其执行在售与防重闸门）"
+    "note": "补偿入口仅为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.180008,
-    "remaining_cny": 9.819992,
-    "calls": 38,
+    "spent_cny": 0.183516,
+    "remaining_cny": 9.816484,
+    "calls": 39,
     "exhausted": false,
-    "used_pct": 1.8
+    "used_pct": 1.84
   },
   "usage": {
-    "prompt_tokens": 488,
-    "completion_tokens": 564,
-    "total_tokens": 1052,
+    "prompt_tokens": 434,
+    "completion_tokens": 330,
+    "total_tokens": 764,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 488
+    "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.005488
+  "cost_cny": 0.003508
 }
