@@ -1,43 +1,43 @@
 {
-  "at": "2026-12-04T06:30:44Z",
+  "at": "2026-12-04T08:45:30Z",
   "verdict": "WARN",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，唯一检查项 sources 为 WARN：统计取自正式快照，HTTP 可达性单独记录，资料时效以采集时间为准。端点可达不等于数据新鲜，当前证据不足以判定缺失、陈旧或身份冲突，故整体维持 WARN，不升级为生产故障。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售期（OPEN）只读诊断结论为 WARN：唯一检查项 sources 为 WARN，说明正式快照统计可用但资料时效需以采集时间为准；HTTP 200 仅代表端点可达，不构成生产故障。当前证据不足以确认根因，按 UNKNOWN 处理。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：sources 检查仅给出 WARN 与通用说明，未提供逐场快照对比，无法区分数据缺失、陈旧或身份冲突",
-        "evidence": "checks[0].status=WARN，detail 仅说明“统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准”，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-04T06:27:51.736699+00:00；无逐场快照或采集时间与销售日的比对结果"
+        "cause": "UNKNOWN：sources 检查为 WARN，但现有证据仅说明统计来自正式快照、HTTP 可达性独立记录、资料时效以采集时间为准，未提供逐场快照以区分缺失、陈旧或身份冲突。",
+        "evidence": [
+          "checks[0].id=sources, status=WARN",
+          "checks[0].detail=统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。",
+          "checks[0].link=https://suolunpro.github.io/data/engine4/latest.json",
+          "checks[0].checked_at=2026-12-04T08:23:31.401816+00:00"
+        ]
       }
     ],
-    "customer_impact": "在售期间客户可见的统计可能基于非最新采集时点的快照，存在时效性偏差风险；因未确认缺失或冲突，暂不认定数据错误或不可用。",
-    "escalate": false,
-    "read_only_review_items": [
-      "只读复核：拉取 https://suolunpro.github.io/data/engine4/latest.json 的采集时间戳，与销售日 2026-12-04 及检查时间 06:27:51Z 比对，判定是否陈旧",
-      "只读复核：对在售场次逐场比对正式快照与 latest.json 的场次覆盖，区分缺失、陈旧、身份冲突三类情形",
-      "只读复核：核对 HTTP 可达性记录与快照采集时间是否一致，确认 200 可达未被误当作数据新鲜"
-    ]
+    "customer_impact": "在售期（OPEN）正式站快照统计可用，未见生产故障证据；WARN 仅提示资料时效需按采集时间核对，暂不判定为面向客户的中断或错误。",
+    "escalate": false
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.223462,
-    "remaining_cny": 9.776538,
-    "calls": 47,
+    "spent_cny": 0.226488,
+    "remaining_cny": 9.773512,
+    "calls": 48,
     "exhausted": false,
-    "used_pct": 2.23
+    "used_pct": 2.26
   },
   "usage": {
     "prompt_tokens": 361,
-    "completion_tokens": 389,
-    "total_tokens": 750,
+    "completion_tokens": 288,
+    "total_tokens": 649,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 361
   },
-  "cost_cny": 0.003834
+  "cost_cny": 0.003026
 }
