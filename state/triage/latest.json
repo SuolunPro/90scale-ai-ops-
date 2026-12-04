@@ -1,48 +1,43 @@
 {
-  "at": "2026-12-04T01:15:11Z",
-  "verdict": "WARN",
-  "signature": "site_data_sync",
+  "at": "2026-12-04T01:23:14Z",
+  "verdict": "FAIL",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "只读诊断结论为 WARN：正式生产站数据同步检查未通过比对，latest 与 sales/2026-12-04 均未通过；销售状态为 UNKNOWN。现有证据仅表明端点可达性检查未通过比对，尚不足以区分数据缺失、陈旧或身份冲突，也无法确认生产故障根因。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售（OPEN）状态下，唯一检查项 sources 为 FAIL：正式快照 latest.json 的采集时间为 2026-12-04T01:10:35Z，距本次诊断北京时间 2026-12-04 09:19:07（UTC 01:19:07）约 8.5 分钟，快照存在但被判定为资料时效不达标；HTTP 可达性仅说明端点可达，不构成时效或身份合规证据。根因尚未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：site_data_sync 未通过比对，但缺少逐场快照与同销售日公开 main 及正式站产物对照，无法判定是缺失、陈旧还是身份冲突",
-        "evidence": [
-          "checks[0].id=site_data_sync, status=WARN, detail=latest 未通过比对；sales/2026-12-04 未通过比对",
-          "checked_at=2026-12-04T01:13:29Z, link=https://suolunpro.github.io/data/engine4/latest.json",
-          "sale_state=UNKNOWN"
-        ]
+        "cause": "UNKNOWN：正式快照 latest.json 被 sources 检查判为 FAIL，但证据仅给出单一采集时间戳与通用说明，未提供逐场快照明细、缺失/陈旧/身份冲突的具体分类，无法确认是采集延迟、字段陈旧还是身份冲突。",
+        "evidence": "checks[sources].status=FAIL；detail=统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-04T01:10:35.889290+00:00；sale_state=OPEN；beijing_time=2026-12-04 09:19:07"
       }
     ],
-    "customer_impact": "UNKNOWN：销售状态未确认，且未取得逐场快照，无法判断用户是否看到缺失、陈旧或身份冲突的预测数据；端点可达不等于数据正确。",
+    "customer_impact": "在售状态下正式站数据快照时效未通过校验，用户可能看到相对当前销售日偏旧或未及时更新的预测/统计内容；因缺少逐场快照证据，无法确认是否存在缺失场次或身份冲突，影响范围与严重度暂为 UNKNOWN。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核 latest.json 与 sales/2026-12-04 的逐场快照，区分缺失、陈旧、身份冲突三类情形",
-      "只读比对同销售日公开 main 分支产物与正式站产物是否一致",
-      "确认当日销售状态（在售/停售/延期）以判定是否属于正常停售或延期未完赛",
-      "如确认需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+      "只读拉取 https://suolunpro.github.io/data/engine4/latest.json，记录其采集时间、生成时间与销售日字段，与 2026-12-04 销售日比对，判定陈旧阈值是否被突破。",
+      "只读比对同销售日公开 main 分支产物与正式站 latest.json 的逐场快照，区分缺失、陈旧、身份冲突三类，输出逐场差异清单。",
+      "只读核查正式生产 public-refresh-audit.yml 最近一次运行的在售与防重闸门结果及产物提交记录，确认是否已有同销售日公开 main 与正式站产物证据；不触发任何工作流。"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.190824,
-    "remaining_cny": 9.809176,
-    "calls": 41,
+    "spent_cny": 0.195646,
+    "remaining_cny": 9.804354,
+    "calls": 42,
     "exhausted": false,
-    "used_pct": 1.91
+    "used_pct": 1.96
   },
   "usage": {
-    "prompt_tokens": 356,
-    "completion_tokens": 364,
-    "total_tokens": 720,
+    "prompt_tokens": 359,
+    "completion_tokens": 513,
+    "total_tokens": 872,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 356
+    "prompt_cache_miss_tokens": 359
   },
-  "cost_cny": 0.003624
+  "cost_cny": 0.004822
 }
