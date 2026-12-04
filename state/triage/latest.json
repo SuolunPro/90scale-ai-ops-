@@ -1,47 +1,47 @@
 {
-  "at": "2026-12-04T23:15:25Z",
-  "verdict": "FAIL",
-  "signature": "sources",
+  "at": "2026-12-04T23:45:32Z",
+  "verdict": "WARN",
+  "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，sources 检查 FAIL：正式快照 latest.json 的采集时间为 2026-12-04T19:13:24Z，距本次诊断（2026-12-05 07:15:12 北京时间，即 2026-12-04T23:15:12Z）约 4 小时，端点可达但资料时效未达要求，属正式快照陈旧/缺失类问题。settlement 为 WARN：14 场已核验、16 场未开赛，无超时、无到期缺核验、无延期/取消/作废，不构成生产故障。根因未确认，需只读复核。",
+    "summary": "结算检查为 WARN，但证据仅显示 14 场已核验、16 场未开赛，且完赛待核验、超时、到期缺少核验均为 0；未发现生产故障。销售状态为 UNKNOWN，无法判断在售闸门。",
     "root_causes": [
       {
-        "cause": "正式快照 sources 数据陈旧：latest.json 采集时间 2026-12-04T19:13:24Z 落后于诊断时点约 4 小时，HTTP 可达不等于时效合格",
-        "evidence": "checks[sources].status=FAIL，checked_at=2026-12-04T19:13:24.879583+00:00，link=https://suolunpro.github.io/data/engine4/latest.json；诊断时点 2026-12-04T23:15:12Z"
+        "cause": "结算检查状态为 WARN，但明细中无超时、缺失核验或异常赛果计数，WARN 触发条件未在证据中说明",
+        "evidence": "checks[0].status=WARN；detail 显示完赛待核验 0、超时 0、到期缺少核验 0、延期/取消/腰斩/作废 0"
       },
       {
-        "cause": "快照陈旧的具体环节未确认（采集未运行、运行成功但未产出、或产物未发布到正式站），现有证据不足以区分",
-        "evidence": "sources detail 仅说明“HTTP 可达性独立记录，资料时效以采集时间为准”，未提供采集运行记录或正式站产物比对；settlement 检查显示 14 场已核验、0 场到期缺核验，未指向赛果侧故障"
+        "cause": "销售状态未知，无法确认在售与防重闸门是否处于可补偿窗口",
+        "evidence": "sale_state=UNKNOWN；仅有 settlement 一项检查，无公开 main 与正式站产物证据"
       }
     ],
-    "customer_impact": "在售期间正式站 engine4 最新数据可能展示约 4 小时前的旧快照，用户看到的分析/统计时效落后；赛果侧无超时或缺核验，暂无结算类可见影响。影响范围限于数据新鲜度，未确认预测或会员内容异常。",
+    "customer_impact": "现有证据未显示用户可见的赛果或结算错误；因销售状态未知，无法确认是否影响在售展示。",
     "escalate": false,
     "readonly_review_items": [
-      "核对正式生产 public-refresh-audit.yml 最近一次运行记录与其在售/防重闸门结果，确认是否因闸门拦截导致快照未刷新",
-      "比对正式站 data/engine4/latest.json 的采集时间与公开 main 分支同销售日产物，确认是采集缺失还是发布缺失",
-      "确认 2026-12-04T19:13:24Z 之后是否存在采集运行成功但未产出正式站产物的情形"
+      "只读复核 settlement WARN 的具体触发规则与对应场次快照，确认是否为陈旧或身份冲突",
+      "只读核对同销售日公开 main 与正式站产物，确认销售状态与在售闸门",
+      "如确认需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.26354,
-    "remaining_cny": 9.73646,
-    "calls": 56,
+    "spent_cny": 0.266972,
+    "remaining_cny": 9.733028,
+    "calls": 57,
     "exhausted": false,
-    "used_pct": 2.64
+    "used_pct": 2.67
   },
   "usage": {
-    "prompt_tokens": 517,
-    "completion_tokens": 566,
-    "total_tokens": 1083,
+    "prompt_tokens": 436,
+    "completion_tokens": 320,
+    "total_tokens": 756,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 517
+    "prompt_cache_miss_tokens": 436
   },
-  "cost_cny": 0.005562
+  "cost_cny": 0.003432
 }
