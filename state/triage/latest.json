@@ -1,51 +1,52 @@
 {
-  "at": "2026-12-04T20:00:35Z",
+  "at": "2026-12-04T21:00:28Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：1 场到期缺少核验、7 场状态待核实，但 sale_state 为 UNKNOWN，且缺少逐场快照与正式站产物证据，无法确认是否构成生产故障。",
+    "summary": "结算检查 FAIL：7 场已核验，2 场到期缺少核验，5 场状态待核实；销售状态 UNKNOWN。现有证据不足以确认生产故障根因，需只读复核。",
     "root_causes": [
       {
-        "cause": "到期缺少核验 1 场",
-        "evidence": "settlement 检查 detail：到期缺少核验 1 场，checked_at 2026-12-04T20:00:14Z"
+        "cause": "到期缺少核验 2 场",
+        "evidence": "settlement 检查 detail：到期缺少核验 2 场，checked_at 2026-12-04T21:00:14Z"
       },
       {
-        "cause": "状态待核实 7 场",
-        "evidence": "settlement 检查 detail：状态待核实 7 场，已核验 6 场、未开赛 16 场"
+        "cause": "状态待核实 5 场",
+        "evidence": "settlement 检查 detail：状态待核实 5 场，checked_at 2026-12-04T21:00:14Z"
       },
       {
-        "cause": "销售状态未知，无法判定影响面",
-        "evidence": "sale_state=UNKNOWN；仅有端点与工作流链接，无同销售日公开 main 与正式站产物证据"
+        "cause": "销售状态未知，无法判定是否影响在售",
+        "evidence": "sale_state=UNKNOWN；仅单条 settlement 检查，无同销售日公开 main 与正式站产物证据"
       }
     ],
-    "customer_impact": "UNKNOWN：结算核验缺口可能影响对应场次结果展示，但缺少逐场快照与正式站产物证据，无法确认客户可见影响。",
+    "customer_impact": "UNKNOWN：2 场到期未核验、5 场状态待核实，可能影响对应场次结算展示；因 sale_state 未知且无逐场快照，无法确认客户可见影响范围。",
     "escalate": false,
     "readonly_review_items": [
-      "只读拉取该 1 场到期缺少核验场次的逐场快照，确认缺失/陈旧/身份冲突类型",
-      "只读核对 7 场状态待核实场次的官方赛果与快照时间戳",
-      "只读比对同销售日公开 main 与正式站产物，确认是否需经 public-refresh-audit.yml 补偿"
+      "只读拉取 2 场到期缺少核验场次的逐场快照，确认缺失/陈旧/身份冲突",
+      "只读核对 5 场状态待核实场次的官方赛果与身份映射",
+      "只读确认当前销售状态与同销售日公开 main、正式站产物是否一致",
+      "如需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.24987,
-    "remaining_cny": 9.75013,
-    "calls": 53,
+    "spent_cny": 0.253458,
+    "remaining_cny": 9.746542,
+    "calls": 54,
     "exhausted": false,
-    "used_pct": 2.5
+    "used_pct": 2.53
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 315,
-    "total_tokens": 749,
+    "completion_tokens": 340,
+    "total_tokens": 774,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.003388
+  "cost_cny": 0.003588
 }
