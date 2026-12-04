@@ -1,52 +1,52 @@
 {
-  "at": "2026-12-04T21:00:28Z",
+  "at": "2026-12-04T21:45:31Z",
   "verdict": "FAIL",
-  "signature": "settlement",
+  "signature": "settlement,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：7 场已核验，2 场到期缺少核验，5 场状态待核实；销售状态 UNKNOWN。现有证据不足以确认生产故障根因，需只读复核。",
+    "summary": "正式生产在售状态下出现两项 FAIL：数据源快照检查失败，以及结算核验存在 2 场到期缺少核验、2 场状态待核实。HTTP 可达性不能证明数据新鲜或身份一致；当前证据不足以确认根因，需只读复核。",
     "root_causes": [
       {
-        "cause": "到期缺少核验 2 场",
-        "evidence": "settlement 检查 detail：到期缺少核验 2 场，checked_at 2026-12-04T21:00:14Z"
+        "cause": "数据源快照检查 FAIL，可能为缺失、陈旧或身份冲突，尚未区分",
+        "evidence": "checks.sources.status=FAIL，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-04T19:13:24Z；detail 明确 HTTP 可达性与资料时效分离"
       },
       {
-        "cause": "状态待核实 5 场",
-        "evidence": "settlement 检查 detail：状态待核实 5 场，checked_at 2026-12-04T21:00:14Z"
+        "cause": "结算核验缺口：2 场到期缺少核验、2 场状态待核实",
+        "evidence": "checks.settlement.status=FAIL，detail 记录已核验10场、未开赛16场、到期缺少核验2场、状态待核实2场，checked_at=2026-12-04T21:45:13Z"
       },
       {
-        "cause": "销售状态未知，无法判定是否影响在售",
-        "evidence": "sale_state=UNKNOWN；仅单条 settlement 检查，无同销售日公开 main 与正式站产物证据"
+        "cause": "UNKNOWN：根因未确认，缺少同销售日公开 main 与正式站产物对照证据",
+        "evidence": "现有证据仅含快照检查与结算统计，无逐场快照身份比对及正式站产物证据"
       }
     ],
-    "customer_impact": "UNKNOWN：2 场到期未核验、5 场状态待核实，可能影响对应场次结算展示；因 sale_state 未知且无逐场快照，无法确认客户可见影响范围。",
-    "escalate": false,
+    "customer_impact": "在售期间客户可能看到陈旧或身份不一致的预测数据，且部分到期场次结算状态未确认，影响赛果展示可信度；具体影响范围待只读复核确认。",
+    "escalate": true,
     "readonly_review_items": [
-      "只读拉取 2 场到期缺少核验场次的逐场快照，确认缺失/陈旧/身份冲突",
-      "只读核对 5 场状态待核实场次的官方赛果与身份映射",
-      "只读确认当前销售状态与同销售日公开 main、正式站产物是否一致",
-      "如需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门"
-    ]
+      "逐场比对 data/engine4/latest.json 快照的采集时间、场次身份与正式站产物，区分缺失/陈旧/身份冲突",
+      "核查 2 场到期缺少核验与 2 场状态待核实的场次清单及对应快照",
+      "确认同销售日公开 main 与正式站产物是否一致，作为恢复判定依据"
+    ],
+    "compensation_entry": "正式生产 public-refresh-audit.yml（由其执行在售与防重闸门）"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.253458,
-    "remaining_cny": 9.746542,
-    "calls": 54,
+    "spent_cny": 0.257978,
+    "remaining_cny": 9.742022,
+    "calls": 55,
     "exhausted": false,
-    "used_pct": 2.53
+    "used_pct": 2.58
   },
   "usage": {
-    "prompt_tokens": 434,
-    "completion_tokens": 340,
-    "total_tokens": 774,
+    "prompt_tokens": 516,
+    "completion_tokens": 436,
+    "total_tokens": 952,
     "prompt_tokens_details": {
-      "cached_tokens": 0
+      "cached_tokens": 128
     },
-    "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 434
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 388
   },
-  "cost_cny": 0.003588
+  "cost_cny": 0.00452
 }
