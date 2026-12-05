@@ -1,43 +1,52 @@
 {
-  "at": "2026-12-05T19:45:34Z",
+  "at": "2026-12-05T20:45:33Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查为 FAIL，但证据仅显示 2 场到期缺少核验、4 场状态待核实，且销售状态为 UNKNOWN；无法据此确认生产故障或根因。按规则，延期未完赛、权限不足、旧档停更等均不属生产故障，当前证据不足以判定客户影响。",
+    "summary": "结算检查报 FAIL，但明细显示：已核验 28 场中，未开赛 22 场、比赛中 0 场、完赛待核验 0 场、确认为完赛且超时 0 场、到期缺少核验 1 场、状态待核实 4 场。按只读诊断口径，未开赛、延期、待核实均不构成生产故障；唯一可疑项是“到期缺少核验 1 场”，但缺少该场身份、开赛时间、销售日与快照证据，无法确认是缺失、陈旧还是身份冲突。销售状态为 UNKNOWN，无法判定是否处于在售闸门范围。因此根因未确认，整体维持 FAIL 但降级为待复核，不升级为生产故障。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：结算发布器存在到期缺少核验 2 场与状态待核实 4 场，但缺少逐场快照以区分缺失、陈旧或身份冲突",
-        "evidence": "checks[0].detail 显示『到期缺少核验 2 场』『状态待核实 4 场』；checks[0].status=FAIL；sale_state=UNKNOWN；checked_at=2026-12-05T19:45:12Z"
+        "cause": "UNKNOWN：到期缺少核验 1 场，缺少该场次标识、开赛时间、销售日与逐场快照，无法区分缺失、陈旧或身份冲突",
+        "evidence": "settlement 明细：已核验 28 场；到期缺少核验 1 场；状态待核实 4 场；checked_at 2026-12-05T20:45:14Z"
+      },
+      {
+        "cause": "UNKNOWN：状态待核实 4 场未提供逐场快照，无法确认是否属于正常停售、延期未完赛或研究影子",
+        "evidence": "settlement 明细：状态待核实 4 场；sale_state=UNKNOWN"
+      },
+      {
+        "cause": "UNKNOWN：端点可达性未提供 HTTP 证据，且运行成功与派发请求仅为过程，不构成恢复依据",
+        "evidence": "checks 仅含 settlement 一项，link 指向 supabase-settlement-publisher.yml，无 main 与正式站产物证据"
       }
     ],
-    "customer_impact": "UNKNOWN：销售状态未确认，且无逐场快照与正式站产物证据，无法判断是否影响在售或已售场次展示。",
+    "customer_impact": "当前无证据表明存在面向会员的赛果错误或预测异常：完赛且超时 0 场、官方作废 0 场、取消 0 场、腰斩 0 场。潜在影响限于 1 场到期缺少核验与 4 场状态待核实，若属在售范围可能影响该场展示一致性，范围未确认。",
     "escalate": false,
     "readonly_review_items": [
-      "对 2 场到期缺少核验与 4 场状态待核实逐场拉取最新快照，标注缺失/陈旧/身份冲突",
-      "确认当前销售日与在售场次清单，核对公开 main 与正式站产物是否一致",
-      "复核 supabase-settlement-publisher.yml 最近运行产物，仅作只读比对，不触发任何工作流"
+      "调取“到期缺少核验 1 场”的场次 ID、开赛时间、销售日与逐场快照，判定缺失/陈旧/身份冲突",
+      "调取 4 场“状态待核实”的逐场快照，确认是否属正常停售、延期未完赛或研究影子",
+      "确认 sale_state 与在售闸门状态，判断上述场次是否落在在售范围",
+      "核对同销售日公开 main 与正式站产物是否一致，作为后续恢复判定依据；补偿仅经正式生产 public-refresh-audit.yml 执行"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.299672,
-    "remaining_cny": 9.700328,
-    "calls": 65,
+    "spent_cny": 0.305444,
+    "remaining_cny": 9.694556,
+    "calls": 66,
     "exhausted": false,
-    "used_pct": 3.0
+    "used_pct": 3.05
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 313,
-    "total_tokens": 747,
+    "completion_tokens": 613,
+    "total_tokens": 1047,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.003372
+  "cost_cny": 0.005772
 }
