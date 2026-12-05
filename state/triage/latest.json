@@ -1,47 +1,47 @@
 {
-  "at": "2026-12-04T23:45:32Z",
-  "verdict": "WARN",
-  "signature": "settlement",
+  "at": "2026-12-05T01:15:36Z",
+  "verdict": "FAIL",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查为 WARN，但证据仅显示 14 场已核验、16 场未开赛，且完赛待核验、超时、到期缺少核验均为 0；未发现生产故障。销售状态为 UNKNOWN，无法判断在售闸门。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，sources 检查 FAIL：正式快照 latest.json 的采集时间为 2026-12-04T19:13:24Z，距本次诊断（2026-12-05 09:15 北京时间，即 01:15Z）约 6 小时，超过同销售日应有的新鲜度；端点可达不等于资料新鲜。settlement 为 WARN：14 场已核验、16 场未开赛，无超时、缺核验、延期、取消、作废或待核实项，属正常在售进度，不构成生产故障。根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "结算检查状态为 WARN，但明细中无超时、缺失核验或异常赛果计数，WARN 触发条件未在证据中说明",
-        "evidence": "checks[0].status=WARN；detail 显示完赛待核验 0、超时 0、到期缺少核验 0、延期/取消/腰斩/作废 0"
+        "cause": "正式快照 sources 陈旧：latest.json 采集时间 2026-12-04T19:13:24Z，与诊断时刻 2026-12-05T01:15:20Z 相差约 6 小时，在售期间未见同销售日更新证据",
+        "evidence": "checks.sources.status=FAIL，checked_at=2026-12-04T19:13:24.879583+00:00；link=https://suolunpro.github.io/data/engine4/latest.json；beijing_time=2026-12-05 09:15:20，sale_state=OPEN"
       },
       {
-        "cause": "销售状态未知，无法确认在售与防重闸门是否处于可补偿窗口",
-        "evidence": "sale_state=UNKNOWN；仅有 settlement 一项检查，无公开 main 与正式站产物证据"
+        "cause": "UNKNOWN：快照陈旧的具体环节（上游采集未产出、发布链路未更新或产物未刷新）未确认，现有证据仅能定位到正式快照时间戳，无法区分缺失、陈旧与身份冲突",
+        "evidence": "checks.sources.detail 仅说明“HTTP 可达性独立记录，资料时效以采集时间为准”，未提供逐场快照或发布运行证据；settlement 显示 14 场已核验、16 场未开赛，无异常计数"
       }
     ],
-    "customer_impact": "现有证据未显示用户可见的赛果或结算错误；因销售状态未知，无法确认是否影响在售展示。",
-    "escalate": false,
+    "customer_impact": "在售期间正式站展示的引擎资料可能为约 6 小时前的旧快照，用户看到的赛前数据可能滞后；结算侧无超时或缺核验，暂未见赛果展示异常。影响范围限于资料时效，未确认数据错误或身份冲突。",
+    "escalate": true,
     "readonly_review_items": [
-      "只读复核 settlement WARN 的具体触发规则与对应场次快照，确认是否为陈旧或身份冲突",
-      "只读核对同销售日公开 main 与正式站产物，确认销售状态与在售闸门",
-      "如确认需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+      "只读核对正式生产 public-refresh-audit.yml 最近一次运行记录及其在售与防重闸门结果，确认是否已派发且产物是否落盘",
+      "只读比对正式站 data/engine4/latest.json 的采集时间与上游采集产物时间，定位陈旧发生在采集端还是发布端",
+      "只读检查同销售日是否存在更新的正式站产物（如逐场快照），以区分“缺失”与“陈旧”"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.266972,
-    "remaining_cny": 9.733028,
-    "calls": 57,
+    "spent_cny": 0.272694,
+    "remaining_cny": 9.727306,
+    "calls": 58,
     "exhausted": false,
-    "used_pct": 2.67
+    "used_pct": 2.73
   },
   "usage": {
-    "prompt_tokens": 436,
-    "completion_tokens": 320,
-    "total_tokens": 756,
+    "prompt_tokens": 517,
+    "completion_tokens": 586,
+    "total_tokens": 1103,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 436
+    "prompt_cache_miss_tokens": 517
   },
-  "cost_cny": 0.003432
+  "cost_cny": 0.005722
 }
