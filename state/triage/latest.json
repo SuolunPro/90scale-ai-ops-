@@ -1,30 +1,30 @@
 {
-  "at": "2026-12-06T02:00:37Z",
+  "at": "2026-12-06T03:15:28Z",
   "verdict": "WARN",
-  "signature": "self_heal,settlement,sources",
+  "signature": "engine_fresh,self_heal,settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "raw": "{\"summary\":\"正式生产 SuolunPro/suolunpro.github.io 在售（OPEN），三项检查均为 WARN，无 FAIL。来源快照可达但时效以采集时间为准；结算侧 33 场已核验、22 场未开赛、0 场到期缺核验/超时/延期/取消/作废，未见生产故障；自愈侧公开审计回执 1 份但恢复证据 0 项，publication_status 为 prediction_pending。整体判定 WARN，根因未确认，需只读复核。\",\"root_causes\":[{\"cause\":\"来源检查 WARN：正式快照 HTTP 可达，但资料时效仅以采集时间为准，未确认逐场快照是否存在缺失、陈旧或身份冲突\",\"evidence\":\"checks.sources.status=WARN，detail=统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-06T01:27:24.074816+00:00\"},{\"cause\":\"结算检查 WARN：已核验 33 场、未开赛 22 场，完赛待核验/超时/到期缺核验/延期/取消/腰斩/作废均为 0，未构成生产故障，但状态仍为 WARN 而非 PASS\",\"evidence\":\"checks.settlement.status=WARN，detail=已核验 33 场；未开赛 22 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场\"},{\"cause\":\"自愈检查 WARN：公开审计回执 1 份但恢复证据 0 项，publication_status=prediction_pending，缺少同销售日公开 main 与正式站产物的恢复证据\",\"evidence\":\"checks.self_heal.status=WARN，detail=公开审计回执 1 份，恢复证据 0 项；receipt_at=2026-12-06T09:45:21.864282+08:00；publication_status=prediction_pending；snapshot_issues={}\"}],\"customer_impact\":\"当前在售状态下未见 FAIL 级生产故障：结算侧无到期缺核验、超时、延期、取消或作废场次，客户侧预测与结算链路未见中断证据。但来源时效未逐场确认、自愈恢复证据为 0 且发布状态为 prediction_pending，存在部分场次快照陈旧或发布未完成的潜在影响，具体范围 UNKNOWN。\",\"escalate\":false,\"readonly_review_items\":[\"只读核对 engine4/latest.json 逐场快照的采集时间与身份字段，区分缺失、陈旧、身份冲突，确认 sources WARN 的具体来源\",\"只读核对 supabase-settlement-publisher 运行记录与 33 场已核验明细，确认 settlement 保持 WARN 而非 PASS 的原因\",\"只读核对审计运行 47594685017 的回执内容与同销售日公开 main、正式站产物，确认 prediction_pending 是否已有对应发布产物；恢复判定需同销售日公开 main 与正式站产物证据，证据不足记 UNKNOWN\",\"如需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；不得触发私人引擎、恢复旧工作流、覆盖冻结预测或改动算法、会员、"
+    "raw": "{\"summary\":\"生产仓库 SuolunPro/suolunpro.github.io 在 2026-12-06 11:15（北京时间）的只读诊断结论为 WARN。三项检查（engine_fresh、settlement、self_heal）均为 WARN，没有 FAIL。核心不确定性在于销售状态为 UNCONFIRMED：公开 main 快照时间为 2026-12-06T01:27:24Z，而最近有证据的生产计划点为 2026-12-06T09:12:00+08:00（即 01:12:00Z），两者相差约 15 分钟，无法据此判定快照陈旧或缺失。结算侧已核验 33 场、未开赛 22 场，完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废、状态待核实均为 0，未见结算故障。自愈侧公开审计回执 1 份、恢复证据 0 项，publication_status 为 sale_unconfirmed，snapshot_issues 为空。由于销售状态未确认，且恢复证据为 0，不能判定为 PASS，也不能判定为生产故障，故维持 WARN。\",\"root_causes\":[{\"cause\":\"销售状态 UNCONFIRMED，无法区分正常停售、延期未完赛与真实生产异常\",\"evidence\":\"checks[engine_fresh].sale_state=UNCONFIRMED；detail 显示销售窗口 UNCONFIRMED，公开 main 快照 2026-12-06T01:27:24Z，最近有证据的生产计划点 2026-12-06T09:12:00+08:00；checks[self_heal].publication_status=sale_unconfirmed\"},{\"cause\":\"公开 main 快照与最近生产计划点之间存在约 15 分钟时间差，快照新鲜度未确认\",\"evidence\":\"engine_fresh.detail 中快照 2026-12-06T01:27:24Z 与计划点 2026-12-06T09:12:00+08:00（01:12:00Z）不一致；receipt_at 2026-12-06T11:00:23.406859+08:00\"},{\"cause\":\"自愈恢复证据为 0 项，缺少同销售日公开 main 与正式站产物的恢复证据\",\"evidence\":\"checks[self_heal].detail 公开审计回执 1 份，恢复证据 0 项；snapshot_issues 为空\"}],\"customer_impact\":\"当前无已确认的客户可见故障证据：结算侧完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废、状态待核实均为 0，未发现赛果或结算缺失。但由于销售状态 UNCONFIRMED，无法确认在售窗口是否正常，也无法确认公开 main 快照是否代表当前正式站产物，因此客户侧影响为 UNKNOWN，不能排除潜在的在售展示或预测可见性异常。\",\"escalate\":false,\"readonly_review_items\":[\"只读复核销售状态：确认 2026-12-06 11:15 前后是否处于在售窗口，以区分正常停售、延期未完赛与真实异常\",\"只读比对公开 main 快照 2026-12-06T01:27:24Z 与正式站当前产物，确认快照是否为最新且身份一致\",\"只读核查最近生产计划点 2026-12-06T09:12:00+08:00 对应的运行产物是否已发布到公开 main，以及是否存在缺失或陈旧\",\"只读复核 self_heal 恢复证据为 0"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.336486,
-    "remaining_cny": 9.663514,
-    "calls": 71,
+    "spent_cny": 0.344256,
+    "remaining_cny": 9.655744,
+    "calls": 72,
     "exhausted": false,
-    "used_pct": 3.36
+    "used_pct": 3.44
   },
   "usage": {
-    "prompt_tokens": 629,
+    "prompt_tokens": 685,
     "completion_tokens": 800,
-    "total_tokens": 1429,
+    "total_tokens": 1485,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 629
+    "prompt_cache_miss_tokens": 685
   },
-  "cost_cny": 0.007658
+  "cost_cny": 0.00777
 }
