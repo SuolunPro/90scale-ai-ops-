@@ -1,53 +1,51 @@
 {
-  "at": "2026-12-06T16:00:30Z",
+  "at": "2026-12-06T17:30:29Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：32 场已核验中，4 场到期缺少核验、2 场状态待核实；但销售状态 UNKNOWN，且缺少逐场快照与公开 main/正式站产物证据，无法确认是否构成生产故障。",
+    "summary": "结算检查 FAIL：37 场已核验中，1 场到期缺少核验、3 场状态待核实；未开赛 9 场属正常。销售状态 UNKNOWN，无法确认是否在售。现有证据仅来自单一结算工作流快照，缺少同销售日公开 main 与正式站产物证据，根因未确认。",
     "root_causes": [
       {
-        "cause": "到期缺少核验 4 场",
-        "evidence": "checks[0].detail：已核验 32 场，到期缺少核验 4 场，checked_at 2026-12-06T16:00:13Z"
+        "cause": "到期缺少核验 1 场（settlement 检查 detail 明确列出），可能为结算发布链路未覆盖该场或核验快照滞后",
+        "evidence": "checks[0].detail: 到期缺少核验 1 场；checked_at 2026-12-06T17:30:16Z；link supabase-settlement-publisher.yml"
       },
       {
-        "cause": "状态待核实 2 场",
-        "evidence": "checks[0].detail：状态待核实 2 场"
+        "cause": "状态待核实 3 场，身份/状态未定，可能为赛果来源缺失或身份冲突，尚不能判定为生产故障",
+        "evidence": "checks[0].detail: 状态待核实 3 场"
       },
       {
-        "cause": "销售状态未知，无法判定影响面",
-        "evidence": "sale_state=UNKNOWN；仅有 settlement 单检查项，无逐场快照、公开 main 与正式站产物证据"
+        "cause": "sale_state=UNKNOWN，缺少在售闸门与正式站产物证据，无法区分正常停售与生产异常",
+        "evidence": "顶层字段 sale_state: UNKNOWN；无 main 分支与正式站产物快照"
       }
     ],
-    "customer_impact": "UNKNOWN：若这 4 场到期缺少核验、2 场状态待核实属于在售且已完赛的场次，则相关场次的结算展示可能缺失或陈旧；但 sale_state 未知，无法确认客户可见影响。",
+    "customer_impact": "若该 1 场到期未核验与 3 场待核实场次已完赛，会员可能看到结算延迟或状态不一致；未开赛 9 场不受影响。因 sale_state 未知，无法确认当前是否影响在售展示。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核 4 场到期缺少核验的逐场快照：确认是否已完赛、是否在售、是否已有正式站产物",
-      "只读复核 2 场状态待核实场次的身份与状态来源，排除身份冲突",
-      "只读确认当前销售状态（在售/停售），以判定是否属于生产故障",
-      "只读比对同销售日公开 main 与正式站产物，确认是否存在缺失或陈旧",
-      "如确认在售且已完赛缺失，唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+      "只读复核 supabase-settlement-publisher.yml 最近一次运行的同销售日快照，定位到期缺少核验的 1 场具体场次 ID 与到期时间",
+      "只读复核 3 场状态待核实场次的赛果来源与身份映射，确认是缺失、陈旧还是身份冲突",
+      "只读比对同销售日公开 main 与正式站产物，确认 sale_state 与在售闸门状态；如需补偿仅通过正式生产 public-refresh-audit.yml 执行"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.348236,
-    "remaining_cny": 9.651764,
-    "calls": 73,
+    "spent_cny": 0.352728,
+    "remaining_cny": 9.647272,
+    "calls": 74,
     "exhausted": false,
-    "used_pct": 3.48
+    "used_pct": 3.53
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 389,
-    "total_tokens": 823,
+    "completion_tokens": 453,
+    "total_tokens": 887,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.00398
+  "cost_cny": 0.004492
 }
