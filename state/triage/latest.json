@@ -1,44 +1,51 @@
 {
-  "at": "2026-12-06T21:45:35Z",
+  "at": "2026-12-06T22:45:27Z",
   "verdict": "FAIL",
-  "signature": "settlement",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：42 场已核验中，2 场到期缺少核验、1 场状态待核实；未开赛 5 场属正常在售/待赛，不构成故障。销售状态 UNKNOWN，无法确认是否处于在售窗口，因此不能判定为生产故障，也不能确认恢复。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，sources 检查 FAIL：正式快照 latest.json 的采集时间为 2026-12-06T17:51:50Z，距本次诊断（2026-12-07 06:45:12 北京时间，即 2026-12-06T22:45:12Z）约 4 小时 53 分，快照陈旧；HTTP 200 仅说明端点可达，不能证明资料时效。settlement 为 WARN：已核验 45 场、未开赛 5 场，无超时、无到期缺核验、无延期/取消/作废，属正常在售与核验节奏，不构成生产故障。根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "结算核验覆盖不完整：2 场到期缺少核验、1 场状态待核实",
-        "evidence": "checks[0].detail：已核验 42 场；到期缺少核验 2 场；状态待核实 1 场；完赛待核验 0 场；确认为完赛且超时 0 场",
-        "confidence": "UNKNOWN"
+        "cause": "正式快照 latest.json 采集时间陈旧（2026-12-06T17:51:50Z），与诊断时刻相差约 4 小时 53 分，sources 判 FAIL；HTTP 200 仅代表可达，不证明时效",
+        "evidence": "checks.sources.status=FAIL，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-06T17:51:50.058044+00:00；beijing_time=2026-12-07 06:45:12（=2026-12-06T22:45:12Z）"
+      },
+      {
+        "cause": "UNKNOWN：快照陈旧的具体原因未确认（采集/发布链路延迟、在售期间未刷新或身份冲突均可能），现有证据不足以定因",
+        "evidence": "sources.detail 仅说明“统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准”，未提供逐场快照缺失/陈旧/身份冲突的区分证据"
+      },
+      {
+        "cause": "settlement 为 WARN 但无故障特征：45 场已核验、5 场未开赛，超时/到期缺核验/延期/取消/作废均为 0，属正常在售核验节奏",
+        "evidence": "checks.settlement.status=WARN，detail：已核验 45 场；未开赛 5 场；完赛待核验 0；确认为完赛且超时 0；到期缺少核验 0；延期 0；取消 0；腰斩 0；官方作废 0；状态待核实 0"
       }
     ],
-    "customer_impact": "若这 2 场到期缺少核验、1 场状态待核实的场次属于已完赛且已售出，会员可能看到结算/赛果状态延迟或缺失；未开赛 5 场不构成影响。因 sale_state=UNKNOWN，实际受影响范围无法确认。",
-    "escalate": false,
+    "customer_impact": "在售 OPEN 状态下，正式站 latest.json 快照约 4 小时 53 分未更新，用户可能看到陈旧统计/资料；端点可达但时效不足，影响程度取决于该快照的刷新预期，当前证据不足以量化，标 UNKNOWN。settlement 侧无超时或缺核验，暂未见赛果核验类客户影响。",
+    "escalate": true,
     "readonly_review_items": [
-      "只读复核 2 场“到期缺少核验”的具体场次 ID、开赛时间、销售状态与最近一次逐场快照，区分缺失/陈旧/身份冲突",
-      "只读复核 1 场“状态待核实”的场次身份与官方赛果来源，确认是否延期/取消/腰斩/作废",
-      "只读确认当前销售日与 sale_state，判断是否处于在售窗口，以决定是否需走正式生产 public-refresh-audit.yml 补偿入口（仅由其执行在售与防重闸门）"
+      "只读核对正式生产 public-refresh-audit.yml 最近运行记录与其在售/防重闸门判定结果，确认是否因闸门拦截导致快照未刷新",
+      "只读比对 latest.json 采集时间与逐场快照的缺失/陈旧/身份冲突分布，区分是整体未刷新还是个别场次问题",
+      "只读确认同一销售日公开 main 与正式站产物是否一致，作为恢复判定依据；不触发任何写操作"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.3793,
-    "remaining_cny": 9.6207,
-    "calls": 80,
+    "spent_cny": 0.38627,
+    "remaining_cny": 9.61373,
+    "calls": 81,
     "exhausted": false,
-    "used_pct": 3.79
+    "used_pct": 3.86
   },
   "usage": {
-    "prompt_tokens": 434,
-    "completion_tokens": 369,
-    "total_tokens": 803,
+    "prompt_tokens": 517,
+    "completion_tokens": 742,
+    "total_tokens": 1259,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 434
+    "prompt_cache_miss_tokens": 517
   },
-  "cost_cny": 0.00382
+  "cost_cny": 0.00697
 }
