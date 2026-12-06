@@ -1,30 +1,53 @@
 {
-  "at": "2026-12-06T03:15:28Z",
-  "verdict": "WARN",
-  "signature": "engine_fresh,self_heal,settlement",
+  "at": "2026-12-06T16:00:30Z",
+  "verdict": "FAIL",
+  "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "raw": "{\"summary\":\"生产仓库 SuolunPro/suolunpro.github.io 在 2026-12-06 11:15（北京时间）的只读诊断结论为 WARN。三项检查（engine_fresh、settlement、self_heal）均为 WARN，没有 FAIL。核心不确定性在于销售状态为 UNCONFIRMED：公开 main 快照时间为 2026-12-06T01:27:24Z，而最近有证据的生产计划点为 2026-12-06T09:12:00+08:00（即 01:12:00Z），两者相差约 15 分钟，无法据此判定快照陈旧或缺失。结算侧已核验 33 场、未开赛 22 场，完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废、状态待核实均为 0，未见结算故障。自愈侧公开审计回执 1 份、恢复证据 0 项，publication_status 为 sale_unconfirmed，snapshot_issues 为空。由于销售状态未确认，且恢复证据为 0，不能判定为 PASS，也不能判定为生产故障，故维持 WARN。\",\"root_causes\":[{\"cause\":\"销售状态 UNCONFIRMED，无法区分正常停售、延期未完赛与真实生产异常\",\"evidence\":\"checks[engine_fresh].sale_state=UNCONFIRMED；detail 显示销售窗口 UNCONFIRMED，公开 main 快照 2026-12-06T01:27:24Z，最近有证据的生产计划点 2026-12-06T09:12:00+08:00；checks[self_heal].publication_status=sale_unconfirmed\"},{\"cause\":\"公开 main 快照与最近生产计划点之间存在约 15 分钟时间差，快照新鲜度未确认\",\"evidence\":\"engine_fresh.detail 中快照 2026-12-06T01:27:24Z 与计划点 2026-12-06T09:12:00+08:00（01:12:00Z）不一致；receipt_at 2026-12-06T11:00:23.406859+08:00\"},{\"cause\":\"自愈恢复证据为 0 项，缺少同销售日公开 main 与正式站产物的恢复证据\",\"evidence\":\"checks[self_heal].detail 公开审计回执 1 份，恢复证据 0 项；snapshot_issues 为空\"}],\"customer_impact\":\"当前无已确认的客户可见故障证据：结算侧完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废、状态待核实均为 0，未发现赛果或结算缺失。但由于销售状态 UNCONFIRMED，无法确认在售窗口是否正常，也无法确认公开 main 快照是否代表当前正式站产物，因此客户侧影响为 UNKNOWN，不能排除潜在的在售展示或预测可见性异常。\",\"escalate\":false,\"readonly_review_items\":[\"只读复核销售状态：确认 2026-12-06 11:15 前后是否处于在售窗口，以区分正常停售、延期未完赛与真实异常\",\"只读比对公开 main 快照 2026-12-06T01:27:24Z 与正式站当前产物，确认快照是否为最新且身份一致\",\"只读核查最近生产计划点 2026-12-06T09:12:00+08:00 对应的运行产物是否已发布到公开 main，以及是否存在缺失或陈旧\",\"只读复核 self_heal 恢复证据为 0"
+    "summary": "结算检查 FAIL：32 场已核验中，4 场到期缺少核验、2 场状态待核实；但销售状态 UNKNOWN，且缺少逐场快照与公开 main/正式站产物证据，无法确认是否构成生产故障。",
+    "root_causes": [
+      {
+        "cause": "到期缺少核验 4 场",
+        "evidence": "checks[0].detail：已核验 32 场，到期缺少核验 4 场，checked_at 2026-12-06T16:00:13Z"
+      },
+      {
+        "cause": "状态待核实 2 场",
+        "evidence": "checks[0].detail：状态待核实 2 场"
+      },
+      {
+        "cause": "销售状态未知，无法判定影响面",
+        "evidence": "sale_state=UNKNOWN；仅有 settlement 单检查项，无逐场快照、公开 main 与正式站产物证据"
+      }
+    ],
+    "customer_impact": "UNKNOWN：若这 4 场到期缺少核验、2 场状态待核实属于在售且已完赛的场次，则相关场次的结算展示可能缺失或陈旧；但 sale_state 未知，无法确认客户可见影响。",
+    "escalate": false,
+    "readonly_review_items": [
+      "只读复核 4 场到期缺少核验的逐场快照：确认是否已完赛、是否在售、是否已有正式站产物",
+      "只读复核 2 场状态待核实场次的身份与状态来源，排除身份冲突",
+      "只读确认当前销售状态（在售/停售），以判定是否属于生产故障",
+      "只读比对同销售日公开 main 与正式站产物，确认是否存在缺失或陈旧",
+      "如确认在售且已完赛缺失，唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.344256,
-    "remaining_cny": 9.655744,
-    "calls": 72,
+    "spent_cny": 0.348236,
+    "remaining_cny": 9.651764,
+    "calls": 73,
     "exhausted": false,
-    "used_pct": 3.44
+    "used_pct": 3.48
   },
   "usage": {
-    "prompt_tokens": 685,
-    "completion_tokens": 800,
-    "total_tokens": 1485,
+    "prompt_tokens": 434,
+    "completion_tokens": 389,
+    "total_tokens": 823,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 685
+    "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.00777
+  "cost_cny": 0.00398
 }
