@@ -1,47 +1,30 @@
 {
-  "at": "2026-12-07T01:15:34Z",
+  "at": "2026-12-07T02:15:31Z",
   "verdict": "FAIL",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，sources 检查 FAIL：正式快照 latest.json 采集时间为 2026-12-06T17:51:50Z，距诊断时刻 2026-12-07 09:15:11（北京时间）约 15.4 小时，快照陈旧；HTTP 可达性不作为时效依据。settlement 为 WARN：45 场已核验、5 场未开赛，无超时、到期缺核验、延期、取消、腰斩或作废，属正常在售与未完赛，不构成生产故障。根因未确认，需只读复核。",
-    "root_causes": [
-      {
-        "cause": "正式快照 latest.json 采集时间陈旧（约 15.4 小时前），与当前在售状态不匹配，导致 sources FAIL",
-        "evidence": "checks.sources.status=FAIL，checked_at=2026-12-06T17:51:50.058044+00:00，link=https://suolunpro.github.io/data/engine4/latest.json；诊断时刻 2026-12-07 09:15:11 北京时间"
-      },
-      {
-        "cause": "快照陈旧的具体环节未确认（采集未运行、运行成功但未产出、或产物未发布到正式站），现有证据不足以区分",
-        "evidence": "checks.sources.detail 仅说明“统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准”，未提供采集运行记录或正式站产物比对"
-      }
-    ],
-    "customer_impact": "在售期间正式站展示的引擎数据可能滞后约 15 小时，用户看到的统计与最新赛况不一致；settlement 侧无超时或缺失核验，赛果核验链路未见客户可见故障。",
-    "escalate": false,
-    "readonly_review_items": [
-      "核对正式生产 public-refresh-audit.yml 最近一次运行记录及其在售与防重闸门结果，确认是否因闸门拦截而未刷新",
-      "比对正式站 data/engine4/latest.json 与同销售日公开 main 分支产物，确认是采集未产出还是发布未完成",
-      "确认 latest.json 采集时间戳的生成口径，排除时间字段未更新导致的误判"
-    ]
+    "raw": "{\"summary\":\"正式生产 SuolunPro/suolunpro.github.io 在 2026-12-07 北京时 10:15 处于在售（OPEN）状态，整体判定 FAIL。主要问题在 sources 检查：正式快照统计与 HTTP 可达性被分开记录，资料时效以采集时间为准，快照采集时间 2026-12-07T01:35:26Z 与本次诊断时间存在约 8.5 小时差距，且 sources 为 FAIL，说明正式快照资料存在缺失、陈旧或身份冲突之一，但现有证据未逐场区分。settlement 为 WARN，45 场已核验、5 场未开赛，无到期缺少核验、无超时、无延期取消作废，属正常在售节奏，不构成生产故障。self_heal 为 WARN，公开审计回执 1 份但恢复证据 0 项，publication_status 为 prediction_pending，尚无同销售日公开 main 与正式站产物的恢复证据。根因未确认，需只读复核。\",\"root_causes\":[{\"cause\":\"正式快照 sources 检查 FAIL，快照采集时间 2026-12-07T01:35:26Z 明显早于诊断时间，资料时效与逐场身份一致性未确认\",\"evidence\":\"checks.sources.status=FAIL，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-07T01:35:26.632033+00:00；detail 明确 HTTP 可达性与资料时效分开记录，端点 200 不代表资料有效\"},{\"cause\":\"恢复证据缺失：公开审计回执存在但恢复证据 0 项，发布状态仍为 prediction_pending\",\"evidence\":\"checks.self_heal.status=WARN，receipt_at=2026-12-07T10:00:23+08:00，publication_status=prediction_pending，恢复证据 0 项，snapshot_issues 为空\"},{\"cause\":\"结算侧仅为 WARN，未构成故障，但 5 场未开赛与 45 场已核验的分布需与快照逐场对齐\",\"evidence\":\"checks.settlement.status=WARN，已核验 45 场、未开赛 5 场，到期缺少核验 0、超时 0、延期 0、取消 0、腰斩 0、官方作废 0、状态待核实 0\"}],\"customer_impact\":\"在售期间客户可能看到正式快照中部分场次资料缺失、陈旧或身份不一致，影响赛前信息可信度；结算侧无到期缺失或超时，暂未见赛果侧客户可见错误。恢复证据为 0，若快照问题持续，客户侧影响可能扩大，但目前证据不足以量化范围。\",\"escalate\":true,\"readonly_review_items\":[\"对 https://suolunpro.github.io/data/engine4/latest.json 做逐场快照比对，区分缺失、陈旧、身份冲突三类，并记录每场采集时间与销售日\",\"核对 2026-12-07 销售日公开 main 分支产物与正式站产物是否一致，作为恢复判定依据\",\"复核公开审计回执 runs/47732614981 的 prediction_pending 状态与 snapshot_issues 为空是否一致，确认是否存在未记录的逐场问题\",\"将 settlement 的 45 场已核验与 5 场未开赛逐场对齐快照，确认无隐藏的到期缺少核验\"],\"compensation_entry\":\"唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.397216,
-    "remaining_cny": 9.602784,
-    "calls": 83,
+    "spent_cny": 0.40487,
+    "remaining_cny": 9.59513,
+    "calls": 84,
     "exhausted": false,
-    "used_pct": 3.97
+    "used_pct": 4.05
   },
   "usage": {
-    "prompt_tokens": 517,
-    "completion_tokens": 490,
-    "total_tokens": 1007,
+    "prompt_tokens": 627,
+    "completion_tokens": 800,
+    "total_tokens": 1427,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 517
+    "prompt_cache_miss_tokens": 627
   },
-  "cost_cny": 0.004954
+  "cost_cny": 0.007654
 }
