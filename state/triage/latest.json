@@ -1,52 +1,52 @@
 {
-  "at": "2026-12-08T21:30:38Z",
+  "at": "2026-12-08T22:30:27Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：到期缺少核验 2 场、状态待核实 8 场，销售状态 UNKNOWN。现有证据仅来自结算发布工作流的一次检查，缺少逐场快照、公开 main 与正式站产物证据，无法确认根因或客户影响范围。",
+    "summary": "销售窗口 OPEN 下，结算核验存在 FAIL：到期缺少核验 10 场，且今日公开 main 快照缺失（最近快照 2026-12-08T13:57:03Z，早于当前销售日）。端点可达性不作为时效证据。根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：到期缺少核验 2 场，原因未确认",
-        "evidence": "settlement 检查 detail：已核验 5 场、未开赛 7 场、到期缺少核验 2 场、状态待核实 8 场；checked_at 2026-12-08T21:30:14Z"
+        "cause": "结算核验缺口：到期缺少核验 10 场，已核验仅 5 场，未开赛 7 场",
+        "evidence": "checks.settlement.status=FAIL，detail 计数：已核验 5、未开赛 7、到期缺少核验 10、完赛待核验 0、超时 0；checked_at 2026-12-08T22:30:13Z"
       },
       {
-        "cause": "UNKNOWN：状态待核实 8 场，可能为快照缺失、陈旧或身份冲突，现有证据不足以区分",
-        "evidence": "settlement 检查 detail 中“状态待核实 8 场”，未提供逐场快照或身份比对记录"
+        "cause": "今日公开 main 快照缺失，最近快照停留在 2026-12-08T13:57:03Z，无法确认新销售日产物已生成",
+        "evidence": "checks.engine_fresh.status=WARN，detail 明示“今日快照缺失”，公开 main 快照 2026-12-08T13:57:03Z；receipt_at 2026-12-09T06:06:06+08:00，sale_state=OPEN"
       },
       {
-        "cause": "UNKNOWN：sale_state 为 UNKNOWN，无法判断是否处于在售窗口，影响对到期未核验的定性",
-        "evidence": "输入字段 sale_state=UNKNOWN，且无同销售日公开 main 与正式站产物证据"
+        "cause": "UNKNOWN：生产计划点未知，无法判断快照缺失属调度延迟还是产物未发布",
+        "evidence": "checks.engine_fresh.detail“最近有证据的生产计划点 未知”；sources 仅记录 HTTP 可达与采集时间 2026-12-08T13:57:03Z，不构成时效证据"
       }
     ],
-    "customer_impact": "UNKNOWN：结算核验存在缺口，但缺少逐场快照与正式站产物证据，无法确认是否已向客户展示错误或缺失的赛果状态。",
-    "escalate": false,
+    "customer_impact": "销售窗口 OPEN 期间，客户可见的最近公开快照为上一销售日（2026-12-08T13:57:03Z），今日快照缺失；同时 10 场到期赛事缺少结算核验，相关场次的结算状态可能对客户呈现为未更新或不可确认。已核验 5 场不受影响。",
+    "escalate": true,
     "readonly_review_items": [
-      "只读复核到期缺少核验的 2 场：逐场拉取快照，比对开赛时间、赛果来源与核验时间戳，判定缺失/陈旧/身份冲突",
-      "只读复核状态待核实的 8 场：逐场比对公开 main 与正式站产物中的场次身份与状态字段",
-      "只读确认当前销售日与在售窗口状态，以判定到期未核验是否落在应结算范围内",
-      "只读核对 supabase-settlement-publisher.yml 最近运行记录与产物，确认检查覆盖范围是否完整"
+      "核对正式生产 public-refresh-audit.yml 最近一次运行记录与其在售/防重闸门结果，确认今日快照是否被闸门拦截或未派发",
+      "比对公开 main 最新提交与正式站 data/engine4/latest.json 的产物时间戳，判定缺失属发布延迟还是产物未生成",
+      "按逐场快照复核 10 场“到期缺少核验”赛事的身份与状态，区分缺失、陈旧、身份冲突",
+      "确认生产计划点（调度时刻）以判定快照缺失是否超出正常发布窗口"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.47741,
-    "remaining_cny": 9.52259,
-    "calls": 99,
+    "spent_cny": 0.483278,
+    "remaining_cny": 9.516722,
+    "calls": 100,
     "exhausted": false,
-    "used_pct": 4.77
+    "used_pct": 4.83
   },
   "usage": {
-    "prompt_tokens": 434,
-    "completion_tokens": 436,
-    "total_tokens": 870,
+    "prompt_tokens": 646,
+    "completion_tokens": 572,
+    "total_tokens": 1218,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 434
+    "prompt_cache_miss_tokens": 646
   },
-  "cost_cny": 0.004356
+  "cost_cny": 0.005868
 }
