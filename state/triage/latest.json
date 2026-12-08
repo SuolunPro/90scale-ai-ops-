@@ -1,52 +1,47 @@
 {
-  "at": "2026-12-08T22:30:27Z",
-  "verdict": "FAIL",
-  "signature": "settlement",
+  "at": "2026-12-08T23:45:31Z",
+  "verdict": "WARN",
+  "signature": "engine_fresh,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "销售窗口 OPEN 下，结算核验存在 FAIL：到期缺少核验 10 场，且今日公开 main 快照缺失（最近快照 2026-12-08T13:57:03Z，早于当前销售日）。端点可达性不作为时效证据。根因未确认，需只读复核。",
+    "summary": "销售窗口 OPEN，但公开 main 最新快照为 2026-12-08T13:57:03Z，2026-12-09 销售日快照缺失，判定 WARN。端点可达性正常，不构成生产故障；根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "结算核验缺口：到期缺少核验 10 场，已核验仅 5 场，未开赛 7 场",
-        "evidence": "checks.settlement.status=FAIL，detail 计数：已核验 5、未开赛 7、到期缺少核验 10、完赛待核验 0、超时 0；checked_at 2026-12-08T22:30:13Z"
+        "cause": "今日（2026-12-09）公开快照缺失，最近证据点仍为 2026-12-08T13:57:03Z",
+        "evidence": "engine_fresh: WARN，销售窗口 OPEN，公开 main 快照 2026-12-08T13:57:03Z，今日快照缺失；run 48188718949"
       },
       {
-        "cause": "今日公开 main 快照缺失，最近快照停留在 2026-12-08T13:57:03Z，无法确认新销售日产物已生成",
-        "evidence": "checks.engine_fresh.status=WARN，detail 明示“今日快照缺失”，公开 main 快照 2026-12-08T13:57:03Z；receipt_at 2026-12-09T06:06:06+08:00，sale_state=OPEN"
-      },
-      {
-        "cause": "UNKNOWN：生产计划点未知，无法判断快照缺失属调度延迟还是产物未发布",
-        "evidence": "checks.engine_fresh.detail“最近有证据的生产计划点 未知”；sources 仅记录 HTTP 可达与采集时间 2026-12-08T13:57:03Z，不构成时效证据"
+        "cause": "资料时效以采集时间为准，HTTP 200 仅代表可达，无法据此确认今日产物已生成",
+        "evidence": "sources: WARN，latest.json checked_at 2026-12-08T13:57:03Z；detail 明确 HTTP 可达性与时效分离"
       }
     ],
-    "customer_impact": "销售窗口 OPEN 期间，客户可见的最近公开快照为上一销售日（2026-12-08T13:57:03Z），今日快照缺失；同时 10 场到期赛事缺少结算核验，相关场次的结算状态可能对客户呈现为未更新或不可确认。已核验 5 场不受影响。",
-    "escalate": true,
+    "customer_impact": "销售窗口 OPEN 期间，正式站可能仍展示上一销售日（2026-12-08）快照，今日场次数据可能缺失或陈旧；端点可达，未见身份冲突证据。",
+    "escalate": false,
     "readonly_review_items": [
-      "核对正式生产 public-refresh-audit.yml 最近一次运行记录与其在售/防重闸门结果，确认今日快照是否被闸门拦截或未派发",
-      "比对公开 main 最新提交与正式站 data/engine4/latest.json 的产物时间戳，判定缺失属发布延迟还是产物未生成",
-      "按逐场快照复核 10 场“到期缺少核验”赛事的身份与状态，区分缺失、陈旧、身份冲突",
-      "确认生产计划点（调度时刻）以判定快照缺失是否超出正常发布窗口"
+      "核对正式生产 public-refresh-audit.yml 在 2026-12-09 销售日是否已执行及其在售与防重闸门结果",
+      "比对公开 main 与正式站产物是否同销售日一致，确认缺失为未生成还是未发布",
+      "确认 latest.json 采集时间与今日计划点对应关系，排除仅采集延迟"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.483278,
-    "remaining_cny": 9.516722,
-    "calls": 100,
+    "spent_cny": 0.487098,
+    "remaining_cny": 9.512902,
+    "calls": 101,
     "exhausted": false,
-    "used_pct": 4.83
+    "used_pct": 4.87
   },
   "usage": {
-    "prompt_tokens": 646,
-    "completion_tokens": 572,
-    "total_tokens": 1218,
+    "prompt_tokens": 490,
+    "completion_tokens": 355,
+    "total_tokens": 845,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 646
+    "prompt_cache_miss_tokens": 490
   },
-  "cost_cny": 0.005868
+  "cost_cny": 0.00382
 }
