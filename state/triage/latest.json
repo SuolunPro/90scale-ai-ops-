@@ -1,42 +1,47 @@
 {
-  "at": "2026-12-08T00:00:28Z",
-  "verdict": "FAIL",
-  "signature": "sources",
+  "at": "2026-12-08T00:45:34Z",
+  "verdict": "WARN",
+  "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，sources 检查 FAIL：正式快照 latest.json 的采集时间为 2026-12-07T23:51:46Z，距本次诊断（2026-12-08 08:00 北京时间，即 00:00Z）约 8 分钟，端点可达但资料时效与完整性未达 PASS 标准；settlement 为 WARN，27 场已核验、9 场未开赛、0 场超时或缺失核验，属正常在售与延期未完赛范畴，不构成生产故障。根因未确认，需只读复核。",
+    "summary": "结算检查为 WARN，但明细显示 27 场已核验、9 场未开赛、0 场超时、0 场到期缺少核验、0 场延期或取消，未发现生产故障证据；销售状态为 UNKNOWN，无法判断在售闸门状态。整体维持 WARN，不升级为生产故障。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：sources FAIL 的具体成因未确认，可能为快照采集延迟、字段缺失或身份冲突，现有证据不足以区分",
-        "evidence": "checks.sources.status=FAIL，detail 仅说明“统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准”，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-07T23:51:46.852063+00:00；未提供逐场快照缺失/陈旧/身份冲突的明细"
+        "cause": "结算检查状态为 WARN，但逐场快照未显示任何超时、缺失核验或异常赛果，WARN 触发条件未在证据中明确",
+        "evidence": "settlement 检查 detail：已核验 27 场；未开赛 9 场；完赛待核验 0；确认为完赛且超时 0；到期缺少核验 0；延期 0；取消 0；腰斩 0；官方作废 0；状态待核实 0；checked_at 2026-12-08T00:45:14Z"
       },
       {
-        "cause": "UNKNOWN：settlement WARN 未指向生产故障，27 场已核验、9 场未开赛、0 场超时/缺失核验，符合在售正常状态",
-        "evidence": "checks.settlement.status=WARN，detail 列出已核验 27、未开赛 9、比赛中 0、完赛待核验 0、超时 0、到期缺少核验 0、延期 0、取消 0、腰斩 0、官方作废 0、状态待核实 0，checked_at=2026-12-08T00:00:14Z"
+        "cause": "销售状态为 UNKNOWN，缺少同销售日公开 main 与正式站产物证据，无法确认在售与防重闸门状态",
+        "evidence": "sale_state=UNKNOWN；verdict=WARN；beijing_time 2026-12-08 08:45:14"
       }
     ],
-    "customer_impact": "正式站快照数据可能短时陈旧或字段不完整，影响依赖 latest.json 的展示与统计一致性；端点仍可达，未观察到赛果或会员相关影响。",
-    "escalate": false
+    "customer_impact": "依据现有证据，无已确认的客户可见影响：无超时未结算、无缺失核验、无延期/取消/作废异常。销售状态未知，无法确认在售展示是否正常。",
+    "escalate": false,
+    "readonly_review_items": [
+      "只读复核 settlement 检查 WARN 的具体触发规则与阈值，确认是否由 9 场未开赛或统计口径导致",
+      "只读核对同一销售日公开 main 分支与正式站产物，确认在售状态与防重闸门",
+      "只读确认 supabase-settlement-publisher.yml 最近一次运行产物与逐场快照一致性，不触发任何工作流"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.432036,
-    "remaining_cny": 9.567964,
-    "calls": 90,
+    "spent_cny": 0.436324,
+    "remaining_cny": 9.563676,
+    "calls": 91,
     "exhausted": false,
-    "used_pct": 4.32
+    "used_pct": 4.36
   },
   "usage": {
-    "prompt_tokens": 517,
-    "completion_tokens": 467,
-    "total_tokens": 984,
+    "prompt_tokens": 436,
+    "completion_tokens": 427,
+    "total_tokens": 863,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 517
+    "prompt_cache_miss_tokens": 436
   },
-  "cost_cny": 0.00477
+  "cost_cny": 0.004288
 }
