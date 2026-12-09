@@ -1,63 +1,48 @@
 {
-  "at": "2026-12-09T03:00:30Z",
+  "at": "2026-12-09T03:15:35Z",
   "verdict": "WARN",
-  "signature": "self_heal,sources",
+  "signature": "engine_fresh",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，综合判定 WARN。数据源快照可达但时效以采集时间为准，公开审计回执仅 1 份且恢复证据 0 项，发布状态为 pages_pending，尚无同销售日公开 main 与正式站产物的恢复证据。逐场快照显示 001-010 编号有序、无重复、无缺失、无待处理，但 002、008、009 三场存在预测后 Betfair 数据丢失（betfair_lost_after_prediction），属逐场快照层面的数据陈旧/缺失信号，非端点不可达。未确认根因，需只读复核。",
+    "summary": "只读诊断结论为 WARN：销售状态 UNCONFIRMED，无法确认当前是否处于在售窗口；公开 main 快照时间 2026-12-09T02:44:37Z 与最近有证据的生产计划点 2026-12-09T09:12:00+08:00 之间存在时间差，但销售状态未确认，不能据此判定生产故障。端点可达性与运行成功均不作为恢复或故障依据。",
     "root_causes": [
       {
-        "cause": "发布产物未完成：公开审计回执 publication_status=pages_pending，恢复证据 0 项，正式站产物与公开 main 尚未形成同销售日一致证据",
-        "evidence": [
-          "self_heal: 公开审计回执 1 份，恢复证据 0 项",
-          "publication_status: pages_pending",
-          "receipt_at: 2026-12-09T10:45:28.923250+08:00"
-        ]
+        "cause": "销售状态 UNCONFIRMED，无法判定快照与生产计划点的时间差是否落在在售窗口内",
+        "evidence": "checks[0].sale_state=UNCONFIRMED；checks[0].detail 载明销售窗口 UNCONFIRMED，公开 main 快照 2026-12-09T02:44:37Z，最近有证据的生产计划点 2026-12-09T09:12:00+08:00"
       },
       {
-        "cause": "逐场快照存在预测后 Betfair 数据丢失，涉及 002、008、009 三场，属数据时效/缺失问题而非端点可达性问题",
-        "evidence": [
-          "pages/latest betfair_lost_after_prediction: [\"002\",\"008\",\"009\"]",
-          "pages/sales/2026-12-09 betfair_lost_after_prediction: [\"002\",\"008\",\"009\"]",
-          "sources: HTTP 可达性独立记录，资料时效以采集时间为准"
-        ]
-      },
-      {
-        "cause": "数据源时效未确认：sources 状态 WARN，采集时间与检查时间存在间隔，无法确认最新快照是否反映当前在售状态",
-        "evidence": [
-          "sources checked_at: 2026-12-09T02:44:37.376422+00:00",
-          "beijing_time: 2026-12-09 11:00:15"
-        ]
+        "cause": "engine_fresh 仅为 WARN 而非 FAIL，缺少逐场快照以区分缺失、陈旧与身份冲突",
+        "evidence": "checks[0].id=engine_fresh，status=WARN，未提供逐场快照证据；端点 HTTP 200 与运行成功不作为判定依据"
       }
     ],
-    "customer_impact": "在售期间客户可访问正式站，但 002、008、009 三场的 Betfair 相关数据在预测后丢失，可能影响这三场展示的完整性与时效一致性；发布处于 pages_pending，客户可能看到尚未完全同步的产物。整体为降级可用，非全面中断。",
+    "customer_impact": "当前无证据表明存在面向会员的生产故障；因销售状态未确认，无法评估在售期间是否存在快照陈旧或缺失对用户可见的影响，影响范围 UNKNOWN。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核 002、008、009 三场 betfair_lost_after_prediction 的具体丢失字段与时间点，确认是采集延迟还是上游缺失",
-      "只读核对 public-refresh-audit.yml 最近一次运行的在售与防重闸门结果，确认 pages_pending 是否会在同销售日内收敛",
-      "只读比对公开 main 与正式站产物在同销售日的一致性，补齐恢复证据",
-      "只读确认 sources 快照采集时间与当前在售窗口的偏差是否在可接受时效内"
-    ]
+      "只读复核销售日历/在售闸门状态，确认 2026-12-09 11:15 前后是否处于在售窗口",
+      "只读比对公开 main 快照 2026-12-09T02:44:37Z 与生产计划点 2026-12-09T09:12:00+08:00 的逐场快照，区分缺失、陈旧、身份冲突",
+      "只读核对同销售日公开 main 与正式站产物证据，判断是否满足恢复判定条件"
+    ],
+    "note": "补偿入口仅为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.513438,
-    "remaining_cny": 9.486562,
-    "calls": 106,
+    "spent_cny": 0.51808,
+    "remaining_cny": 9.48192,
+    "calls": 107,
     "exhausted": false,
-    "used_pct": 5.13
+    "used_pct": 5.18
   },
   "usage": {
-    "prompt_tokens": 628,
-    "completion_tokens": 655,
-    "total_tokens": 1283,
+    "prompt_tokens": 417,
+    "completion_tokens": 476,
+    "total_tokens": 893,
     "prompt_tokens_details": {
-      "cached_tokens": 0
+      "cached_tokens": 128
     },
-    "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 628
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 289
   },
-  "cost_cny": 0.006496
+  "cost_cny": 0.004642
 }
