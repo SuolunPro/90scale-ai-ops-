@@ -1,52 +1,63 @@
 {
-  "at": "2026-12-09T02:45:41Z",
+  "at": "2026-12-09T03:00:30Z",
   "verdict": "WARN",
-  "signature": "site_data_sync,sources",
+  "signature": "self_heal,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在 2026-12-09 北京时间 10:45、销售状态 OPEN 下总体判定 WARN。两项检查均为 WARN：sources 检查显示统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；site_data_sync 检查显示 latest 未通过比对，sales/2026-12-09 未通过比对。端点可达不等于数据一致，现有证据只能确认比对未通过，无法区分缺失、陈旧或身份冲突，根因未确认。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，综合判定 WARN。数据源快照可达但时效以采集时间为准，公开审计回执仅 1 份且恢复证据 0 项，发布状态为 pages_pending，尚无同销售日公开 main 与正式站产物的恢复证据。逐场快照显示 001-010 编号有序、无重复、无缺失、无待处理，但 002、008、009 三场存在预测后 Betfair 数据丢失（betfair_lost_after_prediction），属逐场快照层面的数据陈旧/缺失信号，非端点不可达。未确认根因，需只读复核。",
     "root_causes": [
       {
-        "cause": "latest 快照与正式站产物比对未通过，具体原因未确认",
-        "evidence": "checks[id=site_data_sync].detail 记录 latest 未通过比对，link 为 https://suolunpro.github.io/data/engine4/latest.json，checked_at 2026-12-09T02:45:17Z"
+        "cause": "发布产物未完成：公开审计回执 publication_status=pages_pending，恢复证据 0 项，正式站产物与公开 main 尚未形成同销售日一致证据",
+        "evidence": [
+          "self_heal: 公开审计回执 1 份，恢复证据 0 项",
+          "publication_status: pages_pending",
+          "receipt_at: 2026-12-09T10:45:28.923250+08:00"
+        ]
       },
       {
-        "cause": "当日销售快照 sales/2026-12-09 比对未通过，具体原因未确认",
-        "evidence": "checks[id=site_data_sync].detail 记录 sales/2026-12-09 未通过比对，checked_at 2026-12-09T02:45:17Z"
+        "cause": "逐场快照存在预测后 Betfair 数据丢失，涉及 002、008、009 三场，属数据时效/缺失问题而非端点可达性问题",
+        "evidence": [
+          "pages/latest betfair_lost_after_prediction: [\"002\",\"008\",\"009\"]",
+          "pages/sales/2026-12-09 betfair_lost_after_prediction: [\"002\",\"008\",\"009\"]",
+          "sources: HTTP 可达性独立记录，资料时效以采集时间为准"
+        ]
       },
       {
-        "cause": "资料时效以采集时间为准，HTTP 可达性不能作为数据新鲜度依据",
-        "evidence": "checks[id=sources].detail 说明统计来自正式快照、HTTP 可达性独立记录、资料时效以采集时间为准，checked_at 2026-12-09T02:39:30.701318+00:00"
+        "cause": "数据源时效未确认：sources 状态 WARN，采集时间与检查时间存在间隔，无法确认最新快照是否反映当前在售状态",
+        "evidence": [
+          "sources checked_at: 2026-12-09T02:44:37.376422+00:00",
+          "beijing_time: 2026-12-09 11:00:15"
+        ]
       }
     ],
-    "customer_impact": "销售状态为 OPEN，但 latest 与当日 sales 快照均未通过比对，正式站可能向用户展示与正式快照不一致的预测或销售数据；影响范围与具体表现因根因未确认而无法量化，暂记为 UNKNOWN。",
+    "customer_impact": "在售期间客户可访问正式站，但 002、008、009 三场的 Betfair 相关数据在预测后丢失，可能影响这三场展示的完整性与时效一致性；发布处于 pages_pending，客户可能看到尚未完全同步的产物。整体为降级可用，非全面中断。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核 latest.json 与正式站产物的逐场快照差异，区分缺失、陈旧、身份冲突三类情形",
-      "只读复核 sales/2026-12-09 快照的采集时间与正式站产物生成时间是否同销售日",
-      "只读确认 sources 检查中 HTTP 可达性与采集时效的独立记录口径，避免以 200 可达替代时效判断",
-      "如需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作"
+      "只读复核 002、008、009 三场 betfair_lost_after_prediction 的具体丢失字段与时间点，确认是采集延迟还是上游缺失",
+      "只读核对 public-refresh-audit.yml 最近一次运行的在售与防重闸门结果，确认 pages_pending 是否会在同销售日内收敛",
+      "只读比对公开 main 与正式站产物在同销售日的一致性，补齐恢复证据",
+      "只读确认 sources 快照采集时间与当前在售窗口的偏差是否在可接受时效内"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.506942,
-    "remaining_cny": 9.493058,
-    "calls": 105,
+    "spent_cny": 0.513438,
+    "remaining_cny": 9.486562,
+    "calls": 106,
     "exhausted": false,
-    "used_pct": 5.07
+    "used_pct": 5.13
   },
   "usage": {
-    "prompt_tokens": 439,
-    "completion_tokens": 541,
-    "total_tokens": 980,
+    "prompt_tokens": 628,
+    "completion_tokens": 655,
+    "total_tokens": 1283,
     "prompt_tokens_details": {
-      "cached_tokens": 128
+      "cached_tokens": 0
     },
-    "prompt_cache_hit_tokens": 128,
-    "prompt_cache_miss_tokens": 311
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 628
   },
-  "cost_cny": 0.005206
+  "cost_cny": 0.006496
 }
