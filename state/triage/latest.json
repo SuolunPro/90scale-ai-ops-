@@ -1,47 +1,52 @@
 {
-  "at": "2026-12-08T23:45:31Z",
-  "verdict": "WARN",
-  "signature": "engine_fresh,sources",
+  "at": "2026-12-09T01:30:29Z",
+  "verdict": "FAIL",
+  "signature": "engine_fresh,engine_runs",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "销售窗口 OPEN，但公开 main 最新快照为 2026-12-08T13:57:03Z，2026-12-09 销售日快照缺失，判定 WARN。端点可达性正常，不构成生产故障；根因未确认，需只读复核。",
+    "summary": "生产判定 FAIL：销售窗口 OPEN 下，今日引擎运行 5 次全部失败（成功 0），且公开 main 快照停留在 2026-12-08T13:57:03Z，今日（2026-12-09）快照缺失，正式站产物未反映新销售日。sources 仅 WARN（HTTP 可达不等于时效合格），资料时效以采集时间为准。",
     "root_causes": [
       {
-        "cause": "今日（2026-12-09）公开快照缺失，最近证据点仍为 2026-12-08T13:57:03Z",
-        "evidence": "engine_fresh: WARN，销售窗口 OPEN，公开 main 快照 2026-12-08T13:57:03Z，今日快照缺失；run 48188718949"
+        "cause": "引擎构建工作流今日连续失败，未产出新销售日快照",
+        "evidence": "checks.engine_runs: 今日 5 次，成功 0、失败 5、取消 0、运行或排队 0，最近成功结束未知；link build-engine4.yml"
       },
       {
-        "cause": "资料时效以采集时间为准，HTTP 200 仅代表可达，无法据此确认今日产物已生成",
-        "evidence": "sources: WARN，latest.json checked_at 2026-12-08T13:57:03Z；detail 明确 HTTP 可达性与时效分离"
+        "cause": "公开 main 快照陈旧，新销售日快照缺失",
+        "evidence": "checks.engine_fresh: 销售窗口 OPEN，公开 main 快照 2026-12-08T13:57:03Z，最近有证据的生产计划点 2026-12-09T09:12:00+08:00，今日快照缺失；receipt_at 2026-12-09T09:22:12+08:00"
+      },
+      {
+        "cause": "正式站数据端点可达但时效未确认（HTTP 200 仅说明可达）",
+        "evidence": "checks.sources: WARN，统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；checked_at 2026-12-08T13:57:03Z"
       }
     ],
-    "customer_impact": "销售窗口 OPEN 期间，正式站可能仍展示上一销售日（2026-12-08）快照，今日场次数据可能缺失或陈旧；端点可达，未见身份冲突证据。",
-    "escalate": false,
+    "customer_impact": "销售窗口 OPEN 期间，正式站仍展示上一销售日（2026-12-08）快照，今日预测/数据缺失，用户可能看到陈旧内容；端点可达但内容时效不合格，存在误导风险。",
+    "escalate": true,
     "readonly_review_items": [
-      "核对正式生产 public-refresh-audit.yml 在 2026-12-09 销售日是否已执行及其在售与防重闸门结果",
-      "比对公开 main 与正式站产物是否同销售日一致，确认缺失为未生成还是未发布",
-      "确认 latest.json 采集时间与今日计划点对应关系，排除仅采集延迟"
+      "只读复核 build-engine4.yml 今日 5 次失败的具体失败步骤与错误日志（run 48204216372 及同批运行），确认失败是否集中于构建/发布环节",
+      "只读核对正式站 data/engine4/latest.json 的实际内容时间戳与公开 main 快照是否一致，区分缺失与陈旧",
+      "只读确认 2026-12-09T09:12:00+08:00 生产计划点是否已派发请求及对应运行状态，判断是未产出还是未发布",
+      "唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；恢复需同销售日公开 main 与正式站产物证据"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.487098,
-    "remaining_cny": 9.512902,
-    "calls": 101,
+    "spent_cny": 0.49268,
+    "remaining_cny": 9.50732,
+    "calls": 102,
     "exhausted": false,
-    "used_pct": 4.87
+    "used_pct": 4.93
   },
   "usage": {
-    "prompt_tokens": 490,
-    "completion_tokens": 355,
-    "total_tokens": 845,
+    "prompt_tokens": 599,
+    "completion_tokens": 548,
+    "total_tokens": 1147,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 490
+    "prompt_cache_miss_tokens": 599
   },
-  "cost_cny": 0.00382
+  "cost_cny": 0.005582
 }
