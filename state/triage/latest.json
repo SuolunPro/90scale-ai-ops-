@@ -1,52 +1,46 @@
 {
-  "at": "2026-12-09T01:30:29Z",
+  "at": "2026-12-09T02:15:35Z",
   "verdict": "FAIL",
   "signature": "engine_fresh,engine_runs",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "生产判定 FAIL：销售窗口 OPEN 下，今日引擎运行 5 次全部失败（成功 0），且公开 main 快照停留在 2026-12-08T13:57:03Z，今日（2026-12-09）快照缺失，正式站产物未反映新销售日。sources 仅 WARN（HTTP 可达不等于时效合格），资料时效以采集时间为准。",
+    "summary": "生产判定 FAIL：销售窗口 OPEN 下，今日引擎运行 5 次全部失败、成功 0 次；公开 main 最新快照停留在 2026-12-08T13:57:03Z，今日（2026-12-09）快照缺失，最近有证据的生产计划点为 2026-12-09T09:12:00+08:00。端点可达性不构成新鲜度证据，故按逐场快照判定为今日快照缺失。根因尚未确认，仅能确认失败集中发生在今日引擎运行与快照产出环节。",
     "root_causes": [
       {
-        "cause": "引擎构建工作流今日连续失败，未产出新销售日快照",
+        "cause": "今日引擎运行连续失败（5/5 失败、0 成功），导致今日快照未产出",
         "evidence": "checks.engine_runs: 今日 5 次，成功 0、失败 5、取消 0、运行或排队 0，最近成功结束未知；link build-engine4.yml"
       },
       {
-        "cause": "公开 main 快照陈旧，新销售日快照缺失",
-        "evidence": "checks.engine_fresh: 销售窗口 OPEN，公开 main 快照 2026-12-08T13:57:03Z，最近有证据的生产计划点 2026-12-09T09:12:00+08:00，今日快照缺失；receipt_at 2026-12-09T09:22:12+08:00"
+        "cause": "公开 main 快照陈旧，销售窗口 OPEN 下今日快照缺失",
+        "evidence": "checks.engine_fresh: 公开 main 快照 2026-12-08T13:57:03Z，生产计划点 2026-12-09T09:12:00+08:00，今日快照缺失；receipt_at 2026-12-09T10:00:27+08:00"
       },
       {
-        "cause": "正式站数据端点可达但时效未确认（HTTP 200 仅说明可达）",
-        "evidence": "checks.sources: WARN，统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；checked_at 2026-12-08T13:57:03Z"
+        "cause": "UNKNOWN：失败的具体技术根因（构建错误、依赖、权限或环境）未在证据中体现，需只读复核",
+        "evidence": "engine_runs 仅给出计数与“最近成功结束未知”，未提供失败日志摘要；sources 为 WARN，HTTP 可达性独立记录，不能替代新鲜度证据"
       }
     ],
-    "customer_impact": "销售窗口 OPEN 期间，正式站仍展示上一销售日（2026-12-08）快照，今日预测/数据缺失，用户可能看到陈旧内容；端点可达但内容时效不合格，存在误导风险。",
-    "escalate": true,
-    "readonly_review_items": [
-      "只读复核 build-engine4.yml 今日 5 次失败的具体失败步骤与错误日志（run 48204216372 及同批运行），确认失败是否集中于构建/发布环节",
-      "只读核对正式站 data/engine4/latest.json 的实际内容时间戳与公开 main 快照是否一致，区分缺失与陈旧",
-      "只读确认 2026-12-09T09:12:00+08:00 生产计划点是否已派发请求及对应运行状态，判断是未产出还是未发布",
-      "唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；恢复需同销售日公开 main 与正式站产物证据"
-    ]
+    "customer_impact": "销售窗口 OPEN 期间，正式站今日快照缺失，客户可能看到的是 2026-12-08 的陈旧数据而非今日在售内容，存在展示过期与销售日不一致的风险；端点 HTTP 200 仅说明可达，不代表内容新鲜。",
+    "escalate": true
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.49268,
-    "remaining_cny": 9.50732,
-    "calls": 102,
+    "spent_cny": 0.497422,
+    "remaining_cny": 9.502578,
+    "calls": 103,
     "exhausted": false,
-    "used_pct": 4.93
+    "used_pct": 4.97
   },
   "usage": {
     "prompt_tokens": 599,
-    "completion_tokens": 548,
-    "total_tokens": 1147,
+    "completion_tokens": 443,
+    "total_tokens": 1042,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 599
   },
-  "cost_cny": 0.005582
+  "cost_cny": 0.004742
 }
