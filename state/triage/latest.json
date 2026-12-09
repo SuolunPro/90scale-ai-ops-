@@ -1,46 +1,47 @@
 {
-  "at": "2026-12-09T02:15:35Z",
-  "verdict": "FAIL",
-  "signature": "engine_fresh,engine_runs",
+  "at": "2026-12-09T02:30:26Z",
+  "verdict": "WARN",
+  "signature": "engine_fresh,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "生产判定 FAIL：销售窗口 OPEN 下，今日引擎运行 5 次全部失败、成功 0 次；公开 main 最新快照停留在 2026-12-08T13:57:03Z，今日（2026-12-09）快照缺失，最近有证据的生产计划点为 2026-12-09T09:12:00+08:00。端点可达性不构成新鲜度证据，故按逐场快照判定为今日快照缺失。根因尚未确认，仅能确认失败集中发生在今日引擎运行与快照产出环节。",
+    "summary": "销售日 OPEN 期间，公开 main 快照仍停留在 2026-12-08T13:57:03Z，今日（2026-12-09）快照缺失；端点可达但数据时效不足。判定 WARN，非生产故障，需只读复核确认快照发布链路是否延迟。",
     "root_causes": [
       {
-        "cause": "今日引擎运行连续失败（5/5 失败、0 成功），导致今日快照未产出",
-        "evidence": "checks.engine_runs: 今日 5 次，成功 0、失败 5、取消 0、运行或排队 0，最近成功结束未知；link build-engine4.yml"
+        "cause": "公开 main 快照未随新销售日更新，今日快照缺失",
+        "evidence": "engine_fresh WARN：销售窗口 OPEN，公开 main 快照 2026-12-08T13:57:03Z，最近有证据的生产计划点 2026-12-09T09:12:00+08:00，今日快照缺失（run 48211567243，receipt 2026-12-09T10:15:34+08:00）"
       },
       {
-        "cause": "公开 main 快照陈旧，销售窗口 OPEN 下今日快照缺失",
-        "evidence": "checks.engine_fresh: 公开 main 快照 2026-12-08T13:57:03Z，生产计划点 2026-12-09T09:12:00+08:00，今日快照缺失；receipt_at 2026-12-09T10:00:27+08:00"
-      },
-      {
-        "cause": "UNKNOWN：失败的具体技术根因（构建错误、依赖、权限或环境）未在证据中体现，需只读复核",
-        "evidence": "engine_runs 仅给出计数与“最近成功结束未知”，未提供失败日志摘要；sources 为 WARN，HTTP 可达性独立记录，不能替代新鲜度证据"
+        "cause": "数据时效以采集时间为准，HTTP 200 仅证明可达，不证明新鲜",
+        "evidence": "sources WARN：统计来自正式快照，HTTP 可达性独立记录，checked_at 2026-12-08T13:57:03Z，与销售日 OPEN 不一致"
       }
     ],
-    "customer_impact": "销售窗口 OPEN 期间，正式站今日快照缺失，客户可能看到的是 2026-12-08 的陈旧数据而非今日在售内容，存在展示过期与销售日不一致的风险；端点 HTTP 200 仅说明可达，不代表内容新鲜。",
-    "escalate": true
+    "customer_impact": "正式站当前展示的仍为上一销售日快照；新销售日已开售但今日数据未上线，用户可能看到陈旧内容。端点可达，无证据表明站点不可用或身份冲突。",
+    "escalate": false,
+    "readonly_review_items": [
+      "核对正式生产 public-refresh-audit.yml 最近一次运行是否在 2026-12-09 销售日窗口内执行，以及在售与防重闸门是否放行",
+      "比对公开 main 最新提交与正式站产物时间戳，确认是发布延迟还是快照未生成",
+      "确认 2026-12-09T09:12:00+08:00 生产计划点对应的逐场快照是否已产出但未发布"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.497422,
-    "remaining_cny": 9.502578,
-    "calls": 103,
+    "spent_cny": 0.501736,
+    "remaining_cny": 9.498264,
+    "calls": 104,
     "exhausted": false,
-    "used_pct": 4.97
+    "used_pct": 5.02
   },
   "usage": {
-    "prompt_tokens": 599,
-    "completion_tokens": 443,
-    "total_tokens": 1042,
+    "prompt_tokens": 505,
+    "completion_tokens": 413,
+    "total_tokens": 918,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 599
+    "prompt_cache_miss_tokens": 505
   },
-  "cost_cny": 0.004742
+  "cost_cny": 0.004314
 }
