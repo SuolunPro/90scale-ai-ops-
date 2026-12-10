@@ -1,48 +1,48 @@
 {
-  "at": "2026-12-10T00:45:36Z",
-  "verdict": "WARN",
-  "signature": "settlement",
+  "at": "2026-12-10T01:15:33Z",
+  "verdict": "FAIL",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查为 WARN，但明细显示已核验 20 场、未开赛 8 场，完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废、状态待核实均为 0；未发现可归因的生产故障。销售状态为 UNKNOWN，且缺少同销售日公开 main 与正式站产物证据，无法确认恢复或判定生产异常。",
+    "summary": "生产判定 FAIL：正式快照数据源检查失败（sources=FAIL），结算检查为 WARN（20 场已核验、8 场未开赛，无超时或缺失核验）。销售状态 OPEN。HTTP 可达性不能证明数据新鲜，需以逐场快照区分缺失、陈旧与身份冲突；当前证据不足以确认根因。",
     "root_causes": [
       {
-        "cause": "结算检查 WARN 与明细计数不一致，根因未确认",
-        "evidence": "checks[0].status=WARN，但 detail 中完赛待核验 0、确认为完赛且超时 0、到期缺少核验 0、延期/取消/腰斩/官方作废/状态待核实均为 0；仅未开赛 8 场，属正常赛程状态，不构成生产故障证据。"
+        "cause": "UNKNOWN：sources 检查 FAIL，但现有证据仅显示正式快照统计与独立 HTTP 可达性记录，未提供逐场快照的缺失/陈旧/身份冲突分类，无法确认是数据缺失、陈旧还是身份冲突。",
+        "evidence": "checks[sources].status=FAIL，detail=统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-10T00:59:17Z"
       },
       {
-        "cause": "销售状态未知，缺少同销售日公开 main 与正式站产物证据",
-        "evidence": "sale_state=UNKNOWN；输入未提供同销售日公开 main 与正式站产物证据，无法确认在售状态或恢复状态。"
+        "cause": "UNKNOWN：结算 WARN 但明细显示无超时、无缺失核验、无延期/取消/作废，WARN 触发条件未在证据中说明，不能归为生产故障。",
+        "evidence": "checks[settlement].status=WARN，detail=已核验20场；未开赛8场；完赛待核验0；超时0；到期缺少核验0；延期0；取消0；腰斩0；官方作废0；状态待核实0"
       }
     ],
-    "customer_impact": "基于现有证据，未发现用户可见的结算缺失、陈旧或身份冲突；未开赛 8 场属正常未到期，不构成客户影响。销售状态未知，客户侧在售可用性无法确认。",
-    "escalate": false,
+    "customer_impact": "UNKNOWN：sources FAIL 可能影响正式站数据展示的时效与完整性，但缺少逐场快照与页面产物证据，无法确认对会员可见内容的具体影响范围；结算侧未见超时或缺失核验，暂无赛果结算延迟证据。",
+    "escalate": true,
     "readonly_review_items": [
-      "只读复核 supabase-settlement-publisher.yml 最近一次运行日志，确认 WARN 的具体触发条件是否仅为未开赛 8 场或存在未展示的告警项。",
-      "只读核对同销售日公开 main 与正式站产物，确认 sale_state 与在售闸门状态。",
-      "只读复核 20 场已核验快照的逐场身份与时间戳，排除缺失、陈旧或身份冲突。"
-    ],
-    "compensation_entry": "正式生产 public-refresh-audit.yml（仅在只读复核确认存在在售或防重闸门异常后，由其执行在售与防重闸门）"
+      "只读复核正式快照 latest.json 与逐场快照对比，按缺失/陈旧/身份冲突分类定位 sources FAIL 的具体场次与字段",
+      "只读复核 sources 检查的判定阈值与采集时间口径，确认 FAIL 是否由采集时点差异导致",
+      "只读复核 settlement WARN 的触发规则，确认在无超时/缺失核验情况下 WARN 的来源",
+      "如需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.552414,
-    "remaining_cny": 9.447586,
-    "calls": 115,
+    "spent_cny": 0.557616,
+    "remaining_cny": 9.442384,
+    "calls": 116,
     "exhausted": false,
-    "used_pct": 5.52
+    "used_pct": 5.58
   },
   "usage": {
-    "prompt_tokens": 436,
-    "completion_tokens": 456,
-    "total_tokens": 892,
+    "prompt_tokens": 517,
+    "completion_tokens": 521,
+    "total_tokens": 1038,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 436
+    "prompt_cache_miss_tokens": 517
   },
-  "cost_cny": 0.00452
+  "cost_cny": 0.005202
 }
