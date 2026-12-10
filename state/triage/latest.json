@@ -1,52 +1,46 @@
 {
-  "at": "2026-12-10T18:00:37Z",
-  "verdict": "WARN",
-  "signature": "engine_fresh,settlement,site_data_sync,sources",
+  "at": "2026-12-10T18:15:44Z",
+  "verdict": "FAIL",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "生产状态 WARN：销售窗口 OPEN，但新销售日（2026-12-11）的公开 main 快照缺失，latest.json 未通过比对，结算存在 5 场状态待核实。端点可达不等于数据新鲜，当前证据不足以确认生产故障，需只读复核。",
+    "summary": "生产判定 FAIL：正式快照 sources 检查失败，且销售窗口 OPEN 下今日快照缺失（engine_fresh WARN）。公开 main 快照停留在 2026-12-10T17:59:07Z，无法证明新销售日已有正式站产物；结算侧存在 5 场状态待核实，但无超时或到期缺核验。根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "新销售日公开快照缺失：销售窗口 OPEN，公开 main 快照停留在 2026-12-10T17:59:07Z，最近有证据的生产计划点未知，今日快照缺失",
-        "evidence": "engine_fresh WARN：销售窗口 OPEN，公开 main 快照 2026-12-10T17:59:07Z，今日快照缺失；run 48609790269"
+        "cause": "正式快照 sources 检查 FAIL，资料时效以采集时间为准，端点可达不等于数据新鲜",
+        "evidence": "checks.sources status=FAIL，link=https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-10T17:59:07.107789+00:00；detail 明确 HTTP 可达性独立记录、时效以采集时间为准"
       },
       {
-        "cause": "站点数据同步未通过比对：latest 未通过比对（sales/2026-12-10 一致），HTTP 200 仅说明可达，不能证明数据新鲜",
-        "evidence": "site_data_sync WARN：latest 未通过比对；sources WARN：HTTP 可达性独立记录，资料时效以采集时间为准"
+        "cause": "销售窗口 OPEN 但今日快照缺失，公开 main 快照未推进到新销售日",
+        "evidence": "checks.engine_fresh status=WARN，sale_state=OPEN，公开 main 快照 2026-12-10T17:59:07Z，detail 称新销售日已确认开售、今日快照缺失；runs/48609790269 仅为过程证据"
       },
       {
-        "cause": "结算存在 5 场状态待核实，未确认超时或缺失核验",
-        "evidence": "settlement WARN：已核验 10 场，未开赛 13 场，状态待核实 5 场，到期缺少核验 0 场，超时 0 场"
+        "cause": "结算存在 5 场状态待核实，尚未构成超时或缺核验故障",
+        "evidence": "checks.settlement status=WARN，已核验 10 场、未开赛 13 场、状态待核实 5 场，超时 0、到期缺少核验 0、延期/取消/腰斩/作废均为 0"
       }
     ],
-    "customer_impact": "会员可能在新销售日看到上一销售日的快照数据，今日预测/数据可能未更新；结算侧 5 场状态待核实，相关场次展示状态可能不准确。未确认存在错误预测或赛果错误。",
-    "escalate": false,
-    "readonly_review_items": [
-      "只读核对正式生产 public-refresh-audit.yml 最近一次运行是否覆盖 2026-12-11 销售日，及其在售与防重闸门结果",
-      "只读比对公开 main 快照与正式站 latest.json 的逐场快照，区分缺失、陈旧、身份冲突",
-      "只读复核 5 场状态待核实场次的逐场快照来源与采集时间"
-    ],
-    "note": "根因未确认，以上为只读复核项；恢复需同销售日公开 main 与正式站产物证据，唯一补偿入口为正式生产 public-refresh-audit.yml。"
+    "customer_impact": "销售窗口 OPEN 期间，正式站可能仍展示上一销售日快照，用户看到的资料时效与当日开售状态不一致；结算侧 5 场状态待核实可能影响相关场次展示的确定性，但无已确认超时或缺失核验。",
+    "escalate": "是。建议只读复核：(1) 核对正式生产 public-refresh-audit.yml 最近一次运行的在售与防重闸门结果及产物时间戳，确认新销售日快照是否已生成；(2) 复核 data/engine4/latest.json 的采集时间与内容新鲜度，区分缺失、陈旧与身份冲突；(3) 复核 5 场状态待核实场次的逐场快照来源。补偿仅经正式生产 public-refresh-audit.yml 执行，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.592456,
-    "remaining_cny": 9.407544,
-    "calls": 122,
+    "spent_cny": 0.598172,
+    "remaining_cny": 9.401828,
+    "calls": 123,
     "exhausted": false,
-    "used_pct": 5.92
+    "used_pct": 5.98
   },
   "usage": {
-    "prompt_tokens": 724,
-    "completion_tokens": 509,
-    "total_tokens": 1233,
+    "prompt_tokens": 646,
+    "completion_tokens": 553,
+    "total_tokens": 1199,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 724
+    "prompt_cache_miss_tokens": 646
   },
-  "cost_cny": 0.00552
+  "cost_cny": 0.005716
 }
