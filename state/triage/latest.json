@@ -1,53 +1,56 @@
 {
-  "at": "2026-12-10T20:45:43Z",
+  "at": "2026-12-10T21:45:30Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：13 场已核验中，2 场到期缺少核验、5 场状态待核实；销售状态 UNKNOWN。现有证据仅来自结算发布工作流的一次检查，未提供逐场快照、公开 main 与正式站产物证据，无法区分缺失、陈旧或身份冲突，根因未确认。",
+    "summary": "结算检查 FAIL，但证据仅覆盖单场次聚合计数，缺少逐场快照与销售日公开 main/正式站产物证据，无法确认生产故障根因；按规则到期缺少核验 2 场与状态待核实 5 场需逐场区分缺失、陈旧、身份冲突。",
     "root_causes": [
       {
-        "cause": "到期缺少核验（2 场）",
-        "evidence": "checks[0].detail：已核验 13 场，到期缺少核验 2 场；checked_at 2026-12-10T20:45:22Z"
+        "cause": "到期缺少核验 2 场：可能为逐场快照缺失或结算核验未完成，当前证据不足以区分",
+        "evidence": "settlement 检查 detail：到期缺少核验 2 场；checked_at 2026-12-10T21:45:12Z；link 指向 supabase-settlement-publisher.yml"
       },
       {
-        "cause": "状态待核实（5 场）",
-        "evidence": "checks[0].detail：状态待核实 5 场；未开赛 8 场、比赛中 0 场、完赛待核验 0 场"
+        "cause": "状态待核实 5 场：可能为身份冲突或快照陈旧，未确认",
+        "evidence": "settlement 检查 detail：状态待核实 5 场；已核验 13 场中未开赛 8 场、完赛待核验 0 场"
       },
       {
-        "cause": "根因未确认：缺少逐场快照与正式站产物证据",
-        "evidence": "仅提供 settlement 一项检查及工作流链接；无逐场快照、无同销售日公开 main 与正式站产物证据，sale_state 为 UNKNOWN"
+        "cause": "销售状态 UNKNOWN，无法判定是否处于在售窗口，影响 FAIL 是否构成生产故障的定性",
+        "evidence": "输入 sale_state 为 UNKNOWN；verdict 为 FAIL 但无同销售日公开 main 与正式站产物证据"
       }
     ],
-    "customer_impact": "若到期场次确为完赛且未结算，会员可能看到未更新赛果/结算状态；但当前 2 场到期缺少核验与 5 场状态待核实均未确认属生产故障，影响范围 UNKNOWN。",
-    "escalate": true,
+    "customer_impact": "UNKNOWN：结算核验缺口可能影响相关场次赛果展示时效，但缺少逐场快照与正式站产物证据，无法确认用户可见影响范围。",
+    "escalate": false,
     "readonly_review_items": [
-      "拉取 2 场到期缺少核验场次的逐场快照，确认是否已完赛、是否超时及身份是否冲突",
-      "拉取 5 场状态待核实场次的逐场快照，区分缺失、陈旧与身份冲突",
-      "核对同销售日公开 main 与正式站产物，确认结算产物是否已发布",
-      "确认 sale_state 实际在售状态，以判断是否触发在售与防重闸门",
-      "如确认需补偿，仅通过正式生产 public-refresh-audit.yml 执行"
+      "拉取 2 场到期缺少核验场次的逐场快照，判定是缺失、陈旧还是身份冲突",
+      "拉取 5 场状态待核实场次的逐场快照与身份映射，确认是否身份冲突",
+      "确认当前销售日状态及同销售日公开 main 与正式站产物证据，以判定 FAIL 是否属生产故障",
+      "核对 supabase-settlement-publisher.yml 最近运行记录与派发请求，仅作过程证据，不作为恢复依据"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.615732,
-    "remaining_cny": 9.384268,
-    "calls": 127,
+    "spent_cny": 0.62004,
+    "remaining_cny": 9.37996,
+    "calls": 128,
     "exhausted": false,
-    "used_pct": 6.16
+    "used_pct": 6.2
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 434,
-    "total_tokens": 868,
+    "completion_tokens": 430,
+    "total_tokens": 864,
     "prompt_tokens_details": {
-      "cached_tokens": 128
+      "cached_tokens": 0
     },
-    "prompt_cache_hit_tokens": 128,
-    "prompt_cache_miss_tokens": 306
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.00434
+  "cost_cny": 0.004308
 }
