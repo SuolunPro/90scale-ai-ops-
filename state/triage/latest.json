@@ -1,47 +1,51 @@
 {
-  "at": "2026-12-11T02:15:38Z",
+  "at": "2026-12-11T16:00:35Z",
   "verdict": "WARN",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查为 WARN，但明细显示已核验 20 场、未开赛 8 场，完赛待核验、超时、到期缺少核验、延期、取消、腰斩、作废、状态待核实均为 0；未发现明确生产故障证据。销售状态为 UNKNOWN，无法判断在售闸门上下文。整体维持 WARN，根因未确认。",
+    "summary": "结算检查为 WARN，但明细显示已核验 12 场、未开赛 23 场，完赛待核验、超时、到期缺少核验、延期、取消、腰斩、作废、状态待核实均为 0；未发现生产故障证据。销售状态 UNKNOWN，无法判断在售闸门状态。端点可达性与运行过程不作为恢复依据，当前无同销售日公开 main 与正式站产物证据，恢复状态无法确认。",
     "root_causes": [
       {
-        "cause": "结算检查 WARN 与明细计数不一致，WARN 触发条件未在证据中说明",
-        "evidence": "checks[id=settlement].status=WARN，detail 中完赛待核验 0、确认为完赛且超时 0、到期缺少核验 0、延期 0、取消 0、腰斩 0、官方作废 0、状态待核实 0；仅未开赛 8 场，属正常未到期，不构成生产故障证据"
+        "cause": "结算检查状态为 WARN，但逐场快照未显示任何缺失、陈旧、身份冲突或超时核验项，WARN 触发条件未在证据中体现",
+        "evidence": "checks[0].status=WARN；detail 中完赛待核验 0、超时 0、到期缺少核验 0、延期 0、取消 0、腰斩 0、作废 0、状态待核实 0；已核验 12、未开赛 23"
       },
       {
-        "cause": "销售状态未知，无法确认在售与防重闸门上下文",
-        "evidence": "sale_state=UNKNOWN；未提供同销售日公开 main 与正式站产物证据"
+        "cause": "销售状态未知，无法确认在售与防重闸门是否处于正常状态",
+        "evidence": "sale_state=UNKNOWN；checks 仅含 settlement 一项，无在售闸门或 public-refresh-audit 相关证据"
+      },
+      {
+        "cause": "缺少同销售日公开 main 与正式站产物证据，恢复状态无法判定",
+        "evidence": "checks 仅引用 supabase-settlement-publisher.yml 运行链接与 checked_at=2026-12-11T16:00:13Z，无 main 提交或正式站产物快照"
       }
     ],
-    "customer_impact": "现有证据未显示用户可见的赛果缺失、陈旧或身份冲突；未开赛 8 场属正常未到期。因 sale_state 为 UNKNOWN，无法确认在售展示是否受影响。",
+    "customer_impact": "现有证据未显示客户可见的赛果缺失、陈旧或身份冲突；已核验 12 场，未开赛 23 场均属正常赛程。因销售状态 UNKNOWN，无法确认在售展示与防重是否正常，客户影响暂判为 UNKNOWN。",
     "escalate": false,
     "readonly_review_items": [
-      "复核 supabase-settlement-publisher.yml 最近一次运行中 settlement 检查判定 WARN 的具体规则与阈值，确认是否由未开赛 8 场或非故障性条件触发",
-      "补充同销售日公开 main 与正式站产物证据，以确认 sale_state 及在售/防重闸门状态",
-      "逐场快照核对已核验 20 场的身份与新鲜度，区分缺失、陈旧、身份冲突"
+      "复核 settlement 检查 WARN 的具体触发规则与阈值，确认是否由非故障性统计口径导致",
+      "只读核对同销售日公开 main 提交与正式站产物快照，确认恢复证据是否齐备",
+      "只读确认 sale_state 来源与在售闸门状态，明确 UNKNOWN 原因"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.638728,
-    "remaining_cny": 9.361272,
-    "calls": 132,
+    "spent_cny": 0.643536,
+    "remaining_cny": 9.356464,
+    "calls": 133,
     "exhausted": false,
-    "used_pct": 6.39
+    "used_pct": 6.44
   },
   "usage": {
     "prompt_tokens": 436,
-    "completion_tokens": 405,
-    "total_tokens": 841,
+    "completion_tokens": 492,
+    "total_tokens": 928,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 436
   },
-  "cost_cny": 0.004112
+  "cost_cny": 0.004808
 }
