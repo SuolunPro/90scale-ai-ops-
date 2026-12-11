@@ -1,47 +1,30 @@
 {
-  "at": "2026-12-11T19:30:40Z",
+  "at": "2026-12-11T20:45:46Z",
   "verdict": "FAIL",
-  "signature": "settlement",
+  "signature": "pool_coverage",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查报 FAIL，但明细显示到期缺少核验 1 场、状态待核实 1 场，且已核验 12 场、未开赛 21 场，无确认为完赛且超时场次。现有证据不足以确认生产故障：缺少逐场快照以区分缺失、陈旧与身份冲突，sale_state 为 UNKNOWN，无法判断是否处于在售或停售状态。按规则，延期未完赛、正常停售、权限不足均不属生产故障，故整体结论降级为 UNKNOWN，需只读复核。",
-    "root_causes": [
-      {
-        "cause": "UNKNOWN：结算 FAIL 由 1 场到期缺少核验与 1 场状态待核实驱动，但无逐场快照证据判定是数据缺失、快照陈旧还是身份冲突",
-        "evidence": "checks[0].detail：到期缺少核验 1 场；状态待核实 1 场；确认为完赛且超时 0 场；checked_at 2026-12-11T19:30:21Z"
-      },
-      {
-        "cause": "UNKNOWN：sale_state 为 UNKNOWN，无法确认该场次是否处于在售窗口，因而无法区分正常停售/延期与真实结算缺口",
-        "evidence": "verdict 字段 sale_state=UNKNOWN；checks[0] 未提供销售日与在售闸门信息"
-      }
-    ],
-    "customer_impact": "UNKNOWN：若该 1 场到期缺少核验的场次处于在售或已完赛状态，可能影响对应场次的结算展示；但当前无逐场快照与销售状态证据，无法确认对会员可见页面的实际影响范围。",
-    "escalate": false,
-    "readonly_review_items": [
-      "拉取该 1 场到期缺少核验场次与 1 场状态待核实场次的逐场快照，比对官方赛果与身份标识，判定缺失/陈旧/身份冲突",
-      "确认 2026-12-11 至 2026-12-12 销售日状态与在售闸门结果，排除正常停售与延期未完赛",
-      "核对 supabase-settlement-publisher.yml 最近一次运行产物与正式站公开 main 产物是否同销售日一致，作为恢复判定依据"
-    ]
+    "raw": "{\"summary\":\"2026-12-12 04:45（北京时间）只读诊断：正式生产 SuolunPro/suolunpro.github.io 判定 FAIL。核心异常为 pool_coverage：正式站当日 0 场、待预测 0 场、已取证在售赛号 0 个，且存在赛号差异、重复或乱序，体彩官方名单尚未确认；同时 sale_state 为 UNKNOWN，无法确认当日是否处于正常在售状态。settlement 为 WARN：已核验 13 场、未开赛 17 场、状态待核实 5 场，未见完赛超时、到期缺核验、延期、取消、腰斩或官方作废。端点可达与工作流运行成功均不构成恢复证据；当前无同销售日公开 main 与正式站产物的一致证据，故不判定为 RECOVERED。\",\"root_causes\":[{\"cause\":\"正式站当日赛程池为空且赛号存在差异、重复或乱序，与体彩官方名单未对齐，属产物层覆盖缺失或身份冲突，具体成因未确认\",\"evidence\":\"checks.pool_coverage.status=FAIL；detail=“2026-12-12 正式站 0 场，待预测 0 场，已取证在售赛号 0 个，存在赛号差异、重复或乱序，体彩官方名单待确认”；checked_at=null\"},{\"cause\":\"销售状态无法判定，导致无法区分“正常停售/延期未完赛”与真实生产故障，pool_coverage 的 FAIL 归因因此受限\",\"evidence\":\"verdict 输入 sale_state=UNKNOWN；checks.pool_coverage.detail 中“体彩官方名单待确认”\"},{\"cause\":\"结算侧存在 5 场状态待核实，属核验未闭环，但未出现完赛超时或到期缺核验，暂不构成生产故障\",\"evidence\":\"checks.settlement.status=WARN；detail=“已核验 13 场；未开赛 17 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 5 场”；checked_at=2026-12-11T20:45:24Z\"}],\"customer_impact\":\"若当日实际处于在售期，正式站当日 0 场且待预测 0 场将导致用户无法查看当日赛程与预测，属可见的覆盖缺失；赛号差异、重复或乱序可能造成场次识别混淆。若当日为正常停售或延期未完赛，则上述表现不构成生产故障。结算侧 5 场状态待核实可能使相关场次展示状态滞后，但无超时或到期缺核验证据，影响范围有限。当前 sale_state=UNKNOWN，客户影响程度无法最终确认。\",\"escalate\":true,\"readonly_review_items\":[\"只读核对 2026-12-12 体彩官方在售名单与正式站产物赛号集合，确认 0 场是正常停售还是覆盖缺失\",\"只读比对公开 main 分支与正式站当日产物，确认是否存在同销售日一致证据以判定 RECOVERED\",\"只读定位赛号差异、重复或乱序的具体赛号与来源，区分缺失、陈旧与身份冲突\",\"只读核实 settlement 中 5 场“状态待核实”的官方状态，确认是否影响展示\",\"只读确认 sale_state 判定依据，明确当日销售窗口"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.661944,
-    "remaining_cny": 9.338056,
-    "calls": 137,
+    "spent_cny": 0.669424,
+    "remaining_cny": 9.330576,
+    "calls": 138,
     "exhausted": false,
-    "used_pct": 6.62
+    "used_pct": 6.69
   },
   "usage": {
-    "prompt_tokens": 434,
-    "completion_tokens": 489,
-    "total_tokens": 923,
+    "prompt_tokens": 540,
+    "completion_tokens": 800,
+    "total_tokens": 1340,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 434
+    "prompt_cache_miss_tokens": 540
   },
-  "cost_cny": 0.00478
+  "cost_cny": 0.00748
 }
