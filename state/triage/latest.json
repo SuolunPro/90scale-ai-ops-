@@ -1,43 +1,47 @@
 {
-  "at": "2026-12-10T23:45:35Z",
-  "verdict": "WARN",
-  "signature": "settlement",
+  "at": "2026-12-11T01:15:33Z",
+  "verdict": "FAIL",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查为 WARN，但明细显示已核验 20 场中未开赛 8 场、完赛待核验 0、超时 0、到期缺少核验 0、延期/取消/腰斩/作废/待核实均为 0，未发现生产故障证据；销售状态 UNKNOWN，无法判断在售闸门与防重条件。端点可达性未提供，仅凭本次证据不足以确认根因。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，sources 检查 FAIL：正式快照 latest.json 的采集时间为 2026-12-10T17:59:07Z，距本次诊断（2026-12-11 09:15 北京时间，即 01:15Z）约 7 小时 16 分，快照陈旧；HTTP 可达性不能证明资料时效。settlement 为 WARN，20 场已核验、8 场未开赛、0 场到期缺少核验、0 场超时，不构成生产故障。根因未确认，需只读复核。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：结算 WARN 与明细零异常不一致，缺少逐场快照与销售日公开 main/正式站产物证据，无法定位根因",
-        "evidence": "checks[0].status=WARN；detail 中完赛待核验 0、超时 0、到期缺少核验 0、延期 0、取消 0、腰斩 0、作废 0、待核实 0；sale_state=UNKNOWN"
+        "cause": "正式快照 latest.json 采集时间陈旧（约 7 小时 16 分前），与在售 OPEN 状态不匹配，疑似正式生产数据刷新链路未产出新快照",
+        "evidence": "checks.sources.status=FAIL，checked_at=2026-12-10T17:59:07.107789+00:00，link=https://suolunpro.github.io/data/engine4/latest.json；诊断时间 2026-12-11T01:15:14Z；detail 明确“HTTP 可达性独立记录，资料时效以采集时间为准”"
+      },
+      {
+        "cause": "UNKNOWN：陈旧原因未确认，无法区分是正式生产 public-refresh-audit.yml 未运行、运行被在售与防重闸门拦截，还是快照发布环节延迟",
+        "evidence": "现有证据仅含 sources FAIL 与 settlement WARN 两项检查，无 public-refresh-audit.yml 运行记录、闸门结果或正式站产物时间戳证据"
       }
     ],
-    "customer_impact": "UNKNOWN：未发现缺失、陈旧或身份冲突的逐场证据；8 场未开赛属正常赛程，不构成客户可见故障。若 WARN 源于快照口径差异，可能仅影响内部核验展示，不影响正式站产物。",
-    "escalate": false,
+    "customer_impact": "在售期间正式站展示的引擎数据可能为约 7 小时前的旧快照，用户看到的资料时效落后；结算侧无到期缺失或超时，暂未见赛果核验类影响。具体影响范围因根因未确认记为 UNKNOWN。",
+    "escalate": true,
     "readonly_review_items": [
-      "只读复核 supabase-settlement-publisher.yml 最近一次运行所依据的逐场快照，确认 WARN 的判定口径（是否将未开赛场次计入告警）",
-      "只读核对同销售日公开 main 与正式站产物中的结算字段，区分缺失、陈旧、身份冲突",
-      "只读确认 sale_state 来源与在售/防重闸门状态；如需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+      "只读核对正式生产 public-refresh-audit.yml 最近运行记录及其在售与防重闸门结果，确认是否被拦截或未触发",
+      "只读比对正式站 data/engine4/latest.json 的发布提交时间与采集时间，确认陈旧发生在采集端还是发布端",
+      "只读检查同销售日正式站其他产物时间戳，判断陈旧是单文件还是整批刷新停滞"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.624048,
-    "remaining_cny": 9.375952,
-    "calls": 129,
+    "spent_cny": 0.629362,
+    "remaining_cny": 9.370638,
+    "calls": 130,
     "exhausted": false,
-    "used_pct": 6.24
+    "used_pct": 6.29
   },
   "usage": {
-    "prompt_tokens": 436,
-    "completion_tokens": 392,
-    "total_tokens": 828,
+    "prompt_tokens": 517,
+    "completion_tokens": 535,
+    "total_tokens": 1052,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 436
+    "prompt_cache_miss_tokens": 517
   },
-  "cost_cny": 0.004008
+  "cost_cny": 0.005314
 }
