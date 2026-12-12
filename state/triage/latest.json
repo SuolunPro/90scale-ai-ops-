@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-12T20:30:43Z",
+  "at": "2026-12-12T21:30:21Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
@@ -8,31 +8,37 @@
     "summary": "结算检查为 FAIL，但证据仅显示 1 场到期缺少核验、2 场状态待核实，且销售状态为 UNKNOWN；无法据此确认生产故障或根因。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：结算检查 FAIL 的直接原因未确认",
-        "evidence": "settlement 检查 detail 显示：已核验 24 场、未开赛 21 场、到期缺少核验 1 场、状态待核实 2 场；未提供逐场快照、身份冲突或公开 main 与正式站产物证据。"
+        "cause": "UNKNOWN：结算检查 FAIL 的直接原因未确认，可能为逐场快照缺失或状态待核实，而非生产故障",
+        "evidence": "settlement 检查：已核验 24 场，未开赛 21 场，到期缺少核验 1 场，状态待核实 2 场，完赛且超时 0 场；checked_at 2026-12-12T21:30:11Z"
       }
     ],
-    "customer_impact": "UNKNOWN：销售状态为 UNKNOWN，且缺少逐场快照与正式站产物证据，无法判断是否影响在售展示或客户可见结果。",
-    "escalate": false
+    "customer_impact": "UNKNOWN：销售状态未知，且无证据表明存在对外可见的缺失或错误；到期缺少核验 1 场可能影响该场结算展示，但未确认。",
+    "escalate": false,
+    "readonly_review_items": [
+      "只读复核到期缺少核验的 1 场：确认其逐场快照是否存在、是否陈旧、是否存在身份冲突",
+      "只读复核状态待核实的 2 场：确认官方赛果来源与快照时间戳",
+      "只读确认当前销售状态（在售/停售），以判断是否属于正常停售而非故障",
+      "如后续需补偿，仅通过正式生产 public-refresh-audit.yml 的在售与防重闸门评估，不触发其他入口"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.731004,
-    "remaining_cny": 9.268996,
-    "calls": 151,
+    "spent_cny": 0.734352,
+    "remaining_cny": 9.265648,
+    "calls": 152,
     "exhausted": false,
-    "used_pct": 7.31
+    "used_pct": 7.34
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 172,
-    "total_tokens": 606,
+    "completion_tokens": 310,
+    "total_tokens": 744,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.002244
+  "cost_cny": 0.003348
 }
