@@ -1,43 +1,50 @@
 {
-  "at": "2026-12-12T22:15:24Z",
+  "at": "2026-12-12T23:00:27Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL，但证据仅显示 1 场到期缺少核验、1 场状态待核实，且 sale_state 为 UNKNOWN；无法据此确认生产故障或客户影响。按只读诊断规则，根因未确认，需复核。",
+    "summary": "结算检查报 FAIL，但证据只显示 1 场“到期缺少核验”，其余 25 场为未开赛或已核验；缺少逐场快照、销售日状态与正式站产物证据，无法确认生产故障。按规则，延期未完赛不属于生产故障，且端点可达不等于数据正确。当前根因未确认，结论为 UNKNOWN，需只读复核。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：结算发布检查报 FAIL，但明细中确认为完赛且超时 0 场、到期缺少核验 1 场、状态待核实 1 场，未达到可判定生产故障的证据门槛",
-        "evidence": "checks[0].id=settlement, status=FAIL, detail='已核验 25 场；未开赛 21 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 1 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 1 场'"
+        "cause": "结算核验缺口：1 场到期缺少核验，但未提供该场身份、开赛时间、销售日与正式站产物对照，无法判定是缺失、陈旧还是身份冲突",
+        "evidence": "checks[0].detail: 已核验 26 场；未开赛 21 场；到期缺少核验 1 场；checked_at 2026-12-12T23:00:12Z",
+        "status": "UNKNOWN"
+      },
+      {
+        "cause": "销售状态未知，无法区分正常停售、延期未完赛与真实生产故障",
+        "evidence": "sale_state: UNKNOWN；checks[0].detail 中延期 0 场、取消 0 场、腰斩 0 场",
+        "status": "UNKNOWN"
       }
     ],
-    "customer_impact": "UNKNOWN：sale_state 为 UNKNOWN，且无同销售日公开 main 与正式站产物证据；现有证据不足以判断会员可见影响。",
+    "customer_impact": "若该 1 场确为到期未核验，相关场次结算状态可能延迟展示；其余 25 场未见异常。因销售状态与逐场快照缺失，客户可见影响范围 UNKNOWN。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核 supabase-settlement-publisher.yml 最近一次运行中“到期缺少核验 1 场”与“状态待核实 1 场”对应的逐场快照，确认是缺失、陈旧还是身份冲突",
-      "只读确认当前销售日状态（sale_state=UNKNOWN 的原因），并核对同销售日公开 main 与正式站产物是否一致",
-      "若复核后仍无法定位，保持 UNKNOWN，不触发任何补偿或写操作；唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+      "调取该 1 场“到期缺少核验”的逐场快照，核对比赛身份、开赛时间、销售日与正式站产物是否一致",
+      "确认 2026-12-13 销售日状态（在售/停售/延期），以区分正常停售与生产故障",
+      "核对同销售日公开 main 与正式站产物证据，判断是否存在缺失或陈旧",
+      "如确认需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.73842,
-    "remaining_cny": 9.26158,
-    "calls": 153,
+    "spent_cny": 0.74276,
+    "remaining_cny": 9.25724,
+    "calls": 154,
     "exhausted": false,
-    "used_pct": 7.38
+    "used_pct": 7.43
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 400,
-    "total_tokens": 834,
+    "completion_tokens": 434,
+    "total_tokens": 868,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.004068
+  "cost_cny": 0.00434
 }
