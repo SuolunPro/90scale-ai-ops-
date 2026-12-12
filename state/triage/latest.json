@@ -1,52 +1,52 @@
 {
-  "at": "2026-12-12T16:45:40Z",
+  "at": "2026-12-12T17:45:33Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查报 FAIL，但证据只显示 1 场到期缺少核验、4 场状态待核实，且 sale_state 为 UNKNOWN；无法确认这是生产故障还是核验延迟/身份冲突。按只读诊断规则，根因未确认，需复核。",
+    "summary": "结算检查为 FAIL：19 场已核验，但存在 1 场到期缺少核验、5 场状态待核实；销售状态 UNKNOWN，无法确认是否在售。端点可达与工作流运行成功均不能证明生产恢复，当前证据不足以判定生产故障根因。",
     "root_causes": [
       {
-        "cause": "到期缺少核验 1 场（settlement 检查 FAIL 的直接触发项）",
-        "evidence": "checks[0].detail: 到期缺少核验 1 场；checked_at 2026-12-12T16:45:12Z；link 指向 supabase-settlement-publisher.yml"
+        "cause": "UNKNOWN：到期缺少核验 1 场，原因未确认",
+        "evidence": "settlement 检查 detail：『到期缺少核验 1 场』，checked_at 2026-12-12T17:45:13Z"
       },
       {
-        "cause": "4 场状态待核实，可能为身份冲突或快照陈旧，尚不能区分",
-        "evidence": "checks[0].detail: 状态待核实 4 场；sale_state=UNKNOWN"
+        "cause": "UNKNOWN：5 场状态待核实，可能为身份冲突或快照陈旧，未区分",
+        "evidence": "settlement 检查 detail：『状态待核实 5 场』；仅有汇总计数，无逐场快照证据"
       },
       {
-        "cause": "UNKNOWN：销售状态未知，无法判断该场次是否属于在售范围，故不能定性为生产故障",
-        "evidence": "verdict 输入 sale_state=UNKNOWN；仅 HTTP 可达与运行成功不构成恢复证据"
+        "cause": "UNKNOWN：销售状态未确认，无法判断是否处于在售闸门范围",
+        "evidence": "sale_state=UNKNOWN；verdict=FAIL 仅来自 settlement 单项"
       }
     ],
-    "customer_impact": "UNKNOWN：仅 1 场到期缺少核验、4 场待核实，且销售状态未知；无法确认是否影响会员可见的赛果/结算展示。",
+    "customer_impact": "UNKNOWN：若在售，到期未核验场次可能导致相关场次结算展示延迟或状态不一致；因 sale_state 未知且缺少逐场快照，无法确认实际用户可见影响范围。",
     "escalate": false,
     "readonly_review_items": [
-      "对 1 场到期缺少核验的场次做逐场快照比对：确认官方赛果是否已发布、快照时间戳与身份（队名/赛事/场次 ID）是否一致",
-      "对 4 场状态待核实场次逐场核对身份冲突与快照陈旧，区分缺失/陈旧/身份冲突三类",
-      "确认 sale_state：该批场次是否在售，以判定是否落入生产口径",
-      "如确认属在售且公开 main 与正式站产物同销售日缺失，唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门"
+      "只读复核到期缺少核验的 1 场：取逐场快照确认是缺失、陈旧还是身份冲突",
+      "只读复核 5 场状态待核实：逐场比对官方赛果与快照时间戳",
+      "只读确认当前销售状态（在售/停售），以判定是否落入正式生产 public-refresh-audit.yml 的在售与防重闸门范围",
+      "只读核对同销售日公开 main 与正式站产物是否一致，作为恢复判定依据"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.71057,
-    "remaining_cny": 9.28943,
-    "calls": 146,
+    "spent_cny": 0.714574,
+    "remaining_cny": 9.285426,
+    "calls": 147,
     "exhausted": false,
-    "used_pct": 7.11
+    "used_pct": 7.15
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 429,
-    "total_tokens": 863,
+    "completion_tokens": 392,
+    "total_tokens": 826,
     "prompt_tokens_details": {
-      "cached_tokens": 128
+      "cached_tokens": 0
     },
-    "prompt_cache_hit_tokens": 128,
-    "prompt_cache_miss_tokens": 306
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.0043
+  "cost_cny": 0.004004
 }
