@@ -1,52 +1,46 @@
 {
-  "at": "2026-12-12T03:15:28Z",
+  "at": "2026-12-12T03:30:25Z",
   "verdict": "WARN",
-  "signature": "engine_fresh,self_heal,settlement",
+  "signature": "pool_coverage,settlement,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "只读诊断结论为 WARN，未确认生产故障。销售状态 UNCONFIRMED，公开 main 快照与最近有证据的生产计划点之间存在时间差，但现有证据不足以判定引擎陈旧或缺失；结算侧 18 场已核验、17 场未开赛、0 场超时或待核验，未见赛果或结算异常；自愈侧仅 1 份公开审计回执、0 项恢复证据，publication_status 为 early_forecast_pending，属于过程性状态，不构成故障。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，三项检查均为 WARN，无 FAIL。20 场正式站赛程中 1 场待预测，体彩官方名单尚未确认；资料时效以采集时间为准，HTTP 可达性不代表数据新鲜；结算侧 18 场已核验、20 场未开赛，无超时、延期、取消或作废。当前证据不足以判定生产故障，整体维持 WARN。",
     "root_causes": [
       {
-        "cause": "销售窗口与公开 main 快照新鲜度未确认，无法区分正常未开售/停售与引擎陈旧",
-        "evidence": "engine_fresh 为 WARN：销售窗口 UNCONFIRMED，公开 main 快照 2026-12-12T01:25:04Z，最近有证据的生产计划点 2026-12-12T09:12:00+08:00；端点可达不等于产物新鲜，需逐场快照比对。"
+        "cause": "待预测 1 场且体彩官方名单未确认，赛程覆盖存在缺口",
+        "evidence": "pool_coverage WARN：2026-12-12 正式站 20 场，待预测 1 场，已取证在售赛号 20 个，体彩官方名单待确认（run 48924001118，checked_at 2026-12-12T11:15:24+08:00）"
       },
       {
-        "cause": "自愈恢复证据缺失，仅有审计回执，恢复条件未满足",
-        "evidence": "self_heal 为 WARN：公开审计回执 1 份、恢复证据 0 项，publication_status=early_forecast_pending；恢复需同销售日公开 main 与正式站产物证据，当前不足。"
+        "cause": "资料时效未与 HTTP 可达性分离确认，快照采集时间早于检查时间",
+        "evidence": "sources WARN：统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；latest.json checked_at 2026-12-12T03:28:04Z，早于结算检查 03:30:11Z"
       },
       {
-        "cause": "结算侧无异常但存在未开赛积压，属正常赛程状态而非故障",
-        "evidence": "settlement 为 WARN：已核验 18 场、未开赛 17 场、比赛中 0 场、完赛待核验 0 场、超时 0 场、延期/取消/腰斩/作废/待核实均为 0 场。"
+        "cause": "结算核验与未开赛并存，完赛核验链路本轮无异常但覆盖未闭合",
+        "evidence": "settlement WARN：已核验 18 场，未开赛 20 场，完赛待核验 0 场，超时 0 场，延期/取消/腰斩/作废均为 0（checked_at 2026-12-12T03:30:11Z）"
       }
     ],
-    "customer_impact": "当前无证据表明会员可见预测、赛果或结算出现错误或缺失；主要风险是销售状态未确认导致的新鲜度不确定性，若后续确认在售且快照落后，可能影响前台预测展示的时效性。现阶段影响为潜在、未确认。",
-    "escalate": false,
-    "readonly_review_items": [
-      "核对 2026-12-12 销售日状态（在售/停售/未开售），确认 UNCONFIRMED 是否属正常停售或未开售。",
-      "将公开 main 快照 2026-12-12T01:25:04Z 与正式站逐场产物比对，区分缺失、陈旧、身份冲突。",
-      "复核 early_forecast_pending 是否为预期发布阶段，并确认是否存在同销售日公开 main 与正式站产物证据以支撑恢复判定。",
-      "确认唯一补偿入口 public-refresh-audit.yml 的在售与防重闸门是否满足触发条件，仅作只读核查，不触发私人引擎或旧工作流。"
-    ]
+    "customer_impact": "在售期间客户可见 20 场赛程，其中 1 场暂无预测结果，可能影响该场次的预测展示完整性；其余已核验 18 场与未开赛 20 场未见结算异常，无超时、延期或作废导致的客户可见错误。",
+    "escalate": false
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.697178,
-    "remaining_cny": 9.302822,
-    "calls": 143,
+    "spent_cny": 0.702146,
+    "remaining_cny": 9.297854,
+    "calls": 144,
     "exhausted": false,
-    "used_pct": 6.97
+    "used_pct": 7.02
   },
   "usage": {
-    "prompt_tokens": 687,
-    "completion_tokens": 623,
-    "total_tokens": 1310,
+    "prompt_tokens": 632,
+    "completion_tokens": 463,
+    "total_tokens": 1095,
     "prompt_tokens_details": {
-      "cached_tokens": 0
+      "cached_tokens": 128
     },
-    "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 687
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 504
   },
-  "cost_cny": 0.006358
+  "cost_cny": 0.004968
 }
