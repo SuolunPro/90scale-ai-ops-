@@ -1,52 +1,52 @@
 {
-  "at": "2026-12-12T02:00:34Z",
+  "at": "2026-12-12T03:15:28Z",
   "verdict": "WARN",
-  "signature": "self_heal,settlement,sources",
+  "signature": "engine_fresh,self_heal,settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，三项检查均为 WARN，无 FAIL。来源快照可达但时效以采集时间为准；结算侧 18 场已核验、17 场未开赛、0 场异常（无超时、无到期缺核验、无延期/取消/腰斩/作废）；自愈侧公开审计回执 1 份但恢复证据 0 项，发布状态 prediction_pending。整体判定 WARN，未确认生产故障，需只读复核来源时效与恢复证据缺口。",
+    "summary": "只读诊断结论为 WARN，未确认生产故障。销售状态 UNCONFIRMED，公开 main 快照与最近有证据的生产计划点之间存在时间差，但现有证据不足以判定引擎陈旧或缺失；结算侧 18 场已核验、17 场未开赛、0 场超时或待核验，未见赛果或结算异常；自愈侧仅 1 份公开审计回执、0 项恢复证据，publication_status 为 early_forecast_pending，属于过程性状态，不构成故障。",
     "root_causes": [
       {
-        "cause": "来源快照时效未确认：HTTP 可达仅说明端点可达，latest.json 采集时间与当前北京时间存在约 8.5 小时差（采集 2026-12-12T01:25:04Z，检查 2026-12-12T02:00:12Z 前后），无法据此判定数据新鲜度",
-        "evidence": "checks[sources].status=WARN，detail=统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-12T01:25:04.259651+00:00"
+        "cause": "销售窗口与公开 main 快照新鲜度未确认，无法区分正常未开售/停售与引擎陈旧",
+        "evidence": "engine_fresh 为 WARN：销售窗口 UNCONFIRMED，公开 main 快照 2026-12-12T01:25:04Z，最近有证据的生产计划点 2026-12-12T09:12:00+08:00；端点可达不等于产物新鲜，需逐场快照比对。"
       },
       {
-        "cause": "恢复证据缺口：公开审计回执存在但恢复证据 0 项，发布状态为 prediction_pending，尚无同销售日公开 main 与正式站产物证据支撑恢复",
-        "evidence": "checks[self_heal].status=WARN，detail=公开审计回执 1 份，恢复证据 0 项；publication_status=prediction_pending；receipt_at=2026-12-12T09:45:23.020938+08:00；link=actions/runs/48914845596"
+        "cause": "自愈恢复证据缺失，仅有审计回执，恢复条件未满足",
+        "evidence": "self_heal 为 WARN：公开审计回执 1 份、恢复证据 0 项，publication_status=early_forecast_pending；恢复需同销售日公开 main 与正式站产物证据，当前不足。"
       },
       {
-        "cause": "结算侧 WARN 属正常在售结构而非故障：18 场已核验、17 场未开赛，异常计数全为 0，未开赛不构成生产故障",
-        "evidence": "checks[settlement].status=WARN，detail=已核验 18 场；未开赛 17 场；比赛中 0 场；完赛待核验 0 场；超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场"
+        "cause": "结算侧无异常但存在未开赛积压，属正常赛程状态而非故障",
+        "evidence": "settlement 为 WARN：已核验 18 场、未开赛 17 场、比赛中 0 场、完赛待核验 0 场、超时 0 场、延期/取消/腰斩/作废/待核实均为 0 场。"
       }
     ],
-    "customer_impact": "当前无已确认的客户可见故障：无 FAIL 项，结算异常计数全为 0，在售 OPEN。潜在影响限于来源快照新鲜度未经独立确认，以及恢复证据尚未形成，若后续快照陈旧可能影响展示数据的时效性；未开赛 17 场属正常在售范围，不影响客户。",
+    "customer_impact": "当前无证据表明会员可见预测、赛果或结算出现错误或缺失；主要风险是销售状态未确认导致的新鲜度不确定性，若后续确认在售且快照落后，可能影响前台预测展示的时效性。现阶段影响为潜在、未确认。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核 latest.json 的实际采集时间与当前销售日是否一致，确认是否存在陈旧快照（依据逐场快照区分缺失/陈旧/身份冲突）",
-      "只读复核 actions/runs/48914845596 回执内容，确认 prediction_pending 的成因及是否已有同销售日公开 main 与正式站产物证据",
-      "只读复核来源端点 HTTP 200 与快照内容一致性，排除仅可达但内容缺失或身份冲突的情况",
-      "如需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；本诊断不触发任何写操作"
+      "核对 2026-12-12 销售日状态（在售/停售/未开售），确认 UNCONFIRMED 是否属正常停售或未开售。",
+      "将公开 main 快照 2026-12-12T01:25:04Z 与正式站逐场产物比对，区分缺失、陈旧、身份冲突。",
+      "复核 early_forecast_pending 是否为预期发布阶段，并确认是否存在同销售日公开 main 与正式站产物证据以支撑恢复判定。",
+      "确认唯一补偿入口 public-refresh-audit.yml 的在售与防重闸门是否满足触发条件，仅作只读核查，不触发私人引擎或旧工作流。"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.69082,
-    "remaining_cny": 9.30918,
-    "calls": 142,
+    "spent_cny": 0.697178,
+    "remaining_cny": 9.302822,
+    "calls": 143,
     "exhausted": false,
-    "used_pct": 6.91
+    "used_pct": 6.97
   },
   "usage": {
-    "prompt_tokens": 629,
-    "completion_tokens": 771,
-    "total_tokens": 1400,
+    "prompt_tokens": 687,
+    "completion_tokens": 623,
+    "total_tokens": 1310,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 629
+    "prompt_cache_miss_tokens": 687
   },
-  "cost_cny": 0.007426
+  "cost_cny": 0.006358
 }
