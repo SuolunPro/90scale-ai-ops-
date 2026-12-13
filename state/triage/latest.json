@@ -1,52 +1,46 @@
 {
-  "at": "2026-12-13T16:00:28Z",
+  "at": "2026-12-13T17:15:31Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查 FAIL：27 场已核验中，3 场到期缺少核验、4 场状态待核实；未开赛 11 场、比赛中 0 场、完赛待核验 0 场、确认为完赛且超时 0 场。销售状态 UNKNOWN，无法确认是否处于在售窗口，因此不能判定为生产故障，也不能判定为正常停售。端点可达性未提供，仅凭本次证据不足以确认根因。",
+    "summary": "结算检查为 FAIL：31 场已核验中，1 场到期缺少核验、5 场状态待核实；未开赛 8 场属正常未到期，不构成故障。销售状态为 UNKNOWN，无法确认是否在售，因此不能判定为生产故障，也不能排除。现有证据仅来自结算发布工作流的一次快照，缺少逐场快照明细与正式站产物对照，根因未确认。",
     "root_causes": [
       {
-        "cause": "到期缺少核验（3 场）",
-        "evidence": "settlement 检查 detail：已核验 27 场，到期缺少核验 3 场；checked_at 2026-12-13T16:00:12Z"
+        "cause": "到期缺少核验 1 场：该场已过开赛时间但结算核验记录缺失，可能为核验未执行或快照未更新",
+        "evidence": "checks[0].detail: 到期缺少核验 1 场；checked_at 2026-12-13T17:15:12Z"
       },
       {
-        "cause": "状态待核实（4 场）",
-        "evidence": "settlement 检查 detail：状态待核实 4 场；未开赛 11 场、比赛中 0 场、完赛待核验 0 场"
+        "cause": "状态待核实 5 场：逐场快照身份或状态字段不一致，无法区分缺失、陈旧与身份冲突",
+        "evidence": "checks[0].detail: 状态待核实 5 场；link supabase-settlement-publisher.yml"
       },
       {
-        "cause": "销售状态未知，无法区分在售窗口与停售/延期场景",
-        "evidence": "sale_state=UNKNOWN；detail 中延期 0、取消 0、腰斩 0、官方作废 0，但未提供销售日公开 main 与正式站产物证据"
+        "cause": "UNKNOWN：销售状态未知，无法判断上述缺口是否影响在售链路，故不构成已确认的生产故障",
+        "evidence": "sale_state: UNKNOWN；verdict: FAIL 仅由 settlement 单项支撑"
       }
     ],
-    "customer_impact": "UNKNOWN：3 场到期缺少核验与 4 场状态待核实可能导致对应场次结算结果未及时公开；因 sale_state 为 UNKNOWN，无法确认是否影响在售用户或仅为停售期数据滞后。",
-    "escalate": false,
-    "readonly_review_items": [
-      "只读复核 3 场到期缺少核验场次的逐场快照，区分缺失、陈旧、身份冲突",
-      "只读复核 4 场状态待核实场次的官方状态来源与快照时间戳",
-      "只读确认当前销售日状态（在售/停售/延期），并核对同销售日公开 main 与正式站产物证据",
-      "只读核对 supabase-settlement-publisher.yml 最近运行记录与派发请求，仅作过程证据，不作为恢复依据"
-    ]
+    "customer_impact": "UNKNOWN。若处于在售期，1 场到期未核验与 5 场待核实可能导致对应场次结算结果延迟展示；未开赛 8 场无影响。因销售状态未知，无法确认用户可见影响范围。",
+    "escalate": "只读复核项（不触发任何写操作）：1) 拉取该 1 场到期缺核验场次的逐场快照，确认是核验缺失还是快照陈旧；2) 对 5 场待核实场次逐场比对身份字段与官方状态来源，区分缺失/陈旧/身份冲突；3) 确认当前销售状态以判定是否属在售期故障；4) 核对正式站公开产物与 main 分支同销售日快照是否一致。补偿如需执行，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.755564,
-    "remaining_cny": 9.244436,
-    "calls": 157,
+    "spent_cny": 0.76028,
+    "remaining_cny": 9.23972,
+    "calls": 158,
     "exhausted": false,
-    "used_pct": 7.56
+    "used_pct": 7.6
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 460,
-    "total_tokens": 894,
+    "completion_tokens": 481,
+    "total_tokens": 915,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.004548
+  "cost_cny": 0.004716
 }
