@@ -1,38 +1,42 @@
 {
-  "at": "2026-12-14T21:45:35Z",
+  "at": "2026-12-14T23:00:31Z",
   "verdict": "FAIL",
-  "signature": "settlement",
+  "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "FAIL：结算核验检查存在 2 场到期缺少核验、3 场状态待核实；销售状态为 UNKNOWN，无法确认是否影响在售。当前证据不足以判定生产故障根因。",
+    "summary": "正式生产只读诊断判定 FAIL：sources 检查失败，settlement 为 WARN。当前销售状态 OPEN，但证据仅显示正式快照可达性与结算核验状态，未提供逐场快照明细、公开 main 与正式站同销售日产物对照，无法确认具体缺失、陈旧或身份冲突类型。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：结算核验覆盖不完整，存在到期缺少核验与状态待核实场次",
-        "evidence": "settlement 检查 FAIL：已核验 21 场，到期缺少核验 2 场，状态待核实 3 场；未开赛 1 场，完赛待核验 0 场，确认为完赛且超时 0 场。证据仅显示核验状态缺口，未证明具体根因。"
+        "cause": "sources 检查 FAIL，正式快照来源状态异常；HTTP 可达性不能证明资料时效，需以采集时间与逐场快照区分缺失、陈旧或身份冲突。",
+        "evidence": "checks.sources.status=FAIL；detail 说明“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准”；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-14T18:54:32.867107+00:00。"
+      },
+      {
+        "cause": "settlement 为 WARN，存在未开赛 1 场，但其余核验项均为 0；该 WARN 本身不足以认定为生产故障，需结合逐场快照与销售日产物复核。",
+        "evidence": "checks.settlement.status=WARN；detail 显示“已核验 26 场；未开赛 1 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场”；checked_at=2026-12-14T23:00:12Z。"
       }
     ],
-    "customer_impact": "UNKNOWN：sale_state 为 UNKNOWN，且缺少同销售日公开 main 与正式站产物证据，无法确认是否影响在售展示或结算结果；仅可确认结算核验存在缺口。",
-    "escalate": false
+    "customer_impact": "UNKNOWN。当前 sale_state=OPEN，但缺少逐场快照、公开 main 与正式站同销售日产物证据，无法确认用户可见数据是否缺失、陈旧或存在身份冲突；不能仅凭 HTTP 200 或运行成功判定恢复。",
+    "escalate": "建议只读复核：1）核对 latest.json 的采集时间与逐场快照，定位 sources FAIL 属于缺失、陈旧还是身份冲突；2）对照同销售日公开 main 与正式站产物，确认是否存在可恢复的公开证据；3）复核 settlement WARN 中未开赛 1 场的状态与到期核验记录。若需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；不得触发私人引擎、恢复旧工作流、覆盖冻结预测、改算法、会员或赛果。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.83089,
-    "remaining_cny": 9.16911,
-    "calls": 173,
+    "spent_cny": 0.83638,
+    "remaining_cny": 9.16362,
+    "calls": 174,
     "exhausted": false,
-    "used_pct": 8.31
+    "used_pct": 8.36
   },
   "usage": {
-    "prompt_tokens": 434,
-    "completion_tokens": 213,
-    "total_tokens": 647,
+    "prompt_tokens": 517,
+    "completion_tokens": 557,
+    "total_tokens": 1074,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 434
+    "prompt_cache_miss_tokens": 517
   },
-  "cost_cny": 0.002572
+  "cost_cny": 0.00549
 }
