@@ -1,47 +1,47 @@
 {
-  "at": "2026-12-14T01:15:32Z",
-  "verdict": "FAIL",
-  "signature": "sources",
+  "at": "2026-12-14T01:45:24Z",
+  "verdict": "WARN",
+  "signature": "settlement,sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN 下，sources 检查 FAIL，settlement 检查 WARN。sources 的 FAIL 仅记录 HTTP 可达性独立于资料时效，且证据采集时间为 2026-12-13T17:26:00Z，早于本次诊断约 8 小时，无法据此区分缺失、陈旧或身份冲突，根因未确认。settlement 显示 40 场已核验、5 场未开赛、0 场超时或待核验，属正常在售节奏，不构成生产故障。",
+    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，整体判定 WARN。两项检查均为 WARN：sources 仅说明 HTTP 可达性独立记录、资料时效以采集时间为准，未给出缺失/陈旧/身份冲突的具体证据；settlement 显示已核验 40 场、未开赛 6 场，其余异常类别（完赛待核验、超时、到期缺少核验、延期、取消、腰斩、作废、状态待核实）均为 0，未见生产故障。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：sources FAIL 的具体性质未确认",
-        "evidence": "checks.sources.status=FAIL，detail 仅说明“HTTP 可达性独立记录，资料时效以采集时间为准”，link 为 https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-13T17:26:00.042691+00:00，早于诊断时间 2026-12-14 09:15:13 约 8 小时；缺少逐场快照，无法区分缺失、陈旧或身份冲突。"
+        "cause": "sources 检查为 WARN，但 detail 仅为通用说明，未提供逐场快照层面的缺失、陈旧或身份冲突证据，根因未确认。",
+        "evidence": "checks[sources].status=WARN；detail=统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-14T01:33:49.242631+00:00"
       },
       {
-        "cause": "UNKNOWN：settlement WARN 是否需处置未确认",
-        "evidence": "checks.settlement.status=WARN，detail 显示已核验 40 场、未开赛 5 场、比赛中 0 场、完赛待核验 0 场、超时 0 场、到期缺少核验 0 场、延期/取消/腰斩/作废/待核实均为 0 场；未见超时或缺失核验，WARN 触发条件未在证据中说明。"
+        "cause": "settlement 检查为 WARN，但各异常类别计数均为 0，仅存在 6 场未开赛（属正常在售范围），WARN 触发条件未在证据中说明，根因未确认。",
+        "evidence": "checks[settlement].status=WARN；detail=已核验 40 场；未开赛 6 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场；checked_at=2026-12-14T01:45:12Z"
       }
     ],
-    "customer_impact": "在售状态 OPEN 下，sources 检查 FAIL 可能影响正式站数据快照的时效呈现，但当前证据不足以确认用户可见影响范围；settlement 侧无超时、无待核验、无延期取消，暂未见赛果核验类用户影响。",
+    "customer_impact": "当前证据下未见对客可见的生产故障：无缺失/陈旧/身份冲突的逐场证据，无超时、到期缺少核验、延期、取消、腰斩或作废场次。WARN 可能仅反映可达性与采集时效的提示性记录，对会员展示与赛果核验的实质影响为 UNKNOWN。",
     "escalate": false,
     "readonly_review_items": [
-      "只读复核 sources：在 2026-12-14 同销售日重新采集 https://suolunpro.github.io/data/engine4/latest.json 及逐场快照，比对采集时间与内容，判定是缺失、陈旧还是身份冲突。",
-      "只读复核 settlement WARN 的触发阈值与明细，确认 40 场已核验、5 场未开赛是否满足 WARN 条件。",
-      "只读核对正式生产 public-refresh-audit.yml 最近一次运行的在售与防重闸门结果，确认是否已有同销售日公开 main 与正式站产物证据。"
+      "只读复核 sources：对 https://suolunpro.github.io/data/engine4/latest.json 逐场比对快照采集时间与开赛时间，确认是否存在缺失、陈旧或身份冲突，并记录 WARN 的具体触发字段。",
+      "只读复核 settlement：核对 40 场已核验与 6 场未开赛的逐场状态，确认 WARN 是否由未开赛计数或核验时效阈值触发，而非异常类别。",
+      "只读复核两项检查的 checked_at 与 beijing_time 的时间差（sources 约 2 小时 11 分、settlement 与判定时刻一致），确认 sources 快照时效是否在可接受窗口内。"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.795822,
-    "remaining_cny": 9.204178,
-    "calls": 165,
+    "spent_cny": 0.802132,
+    "remaining_cny": 9.197868,
+    "calls": 166,
     "exhausted": false,
-    "used_pct": 7.96
+    "used_pct": 8.02
   },
   "usage": {
-    "prompt_tokens": 517,
-    "completion_tokens": 598,
-    "total_tokens": 1115,
+    "prompt_tokens": 519,
+    "completion_tokens": 659,
+    "total_tokens": 1178,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 517
+    "prompt_cache_miss_tokens": 519
   },
-  "cost_cny": 0.005818
+  "cost_cny": 0.00631
 }
