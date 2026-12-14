@@ -1,47 +1,47 @@
 {
-  "at": "2026-12-14T01:45:24Z",
+  "at": "2026-12-14T02:00:40Z",
   "verdict": "WARN",
-  "signature": "settlement,sources",
+  "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售状态 OPEN，整体判定 WARN。两项检查均为 WARN：sources 仅说明 HTTP 可达性独立记录、资料时效以采集时间为准，未给出缺失/陈旧/身份冲突的具体证据；settlement 显示已核验 40 场、未开赛 6 场，其余异常类别（完赛待核验、超时、到期缺少核验、延期、取消、腰斩、作废、状态待核实）均为 0，未见生产故障。",
+    "summary": "结算检查为 WARN，但明细显示已核验 40 场、未开赛 6 场，完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废、状态待核实均为 0；现有证据未显示生产故障。销售状态为 UNKNOWN，无法判断在售闸门影响。",
     "root_causes": [
       {
-        "cause": "sources 检查为 WARN，但 detail 仅为通用说明，未提供逐场快照层面的缺失、陈旧或身份冲突证据，根因未确认。",
-        "evidence": "checks[sources].status=WARN；detail=统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-14T01:33:49.242631+00:00"
+        "cause": "结算检查状态为 WARN，但逐场明细未出现任何缺失、超时或身份冲突计数，WARN 触发条件未在证据中说明",
+        "evidence": "checks[0].status=WARN；detail 中完赛待核验 0、超时 0、到期缺少核验 0、延期 0、取消 0、腰斩 0、官方作废 0、状态待核实 0；已核验 40、未开赛 6"
       },
       {
-        "cause": "settlement 检查为 WARN，但各异常类别计数均为 0，仅存在 6 场未开赛（属正常在售范围），WARN 触发条件未在证据中说明，根因未确认。",
-        "evidence": "checks[settlement].status=WARN；detail=已核验 40 场；未开赛 6 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场；checked_at=2026-12-14T01:45:12Z"
+        "cause": "销售状态未知，无法确认在售与防重闸门当前是否生效",
+        "evidence": "sale_state=UNKNOWN"
       }
     ],
-    "customer_impact": "当前证据下未见对客可见的生产故障：无缺失/陈旧/身份冲突的逐场证据，无超时、到期缺少核验、延期、取消、腰斩或作废场次。WARN 可能仅反映可达性与采集时效的提示性记录，对会员展示与赛果核验的实质影响为 UNKNOWN。",
+    "customer_impact": "UNKNOWN：结算明细无异常计数，但 WARN 成因与销售状态均未确认，暂不能判定对客户可见影响。",
     "escalate": false,
-    "readonly_review_items": [
-      "只读复核 sources：对 https://suolunpro.github.io/data/engine4/latest.json 逐场比对快照采集时间与开赛时间，确认是否存在缺失、陈旧或身份冲突，并记录 WARN 的具体触发字段。",
-      "只读复核 settlement：核对 40 场已核验与 6 场未开赛的逐场状态，确认 WARN 是否由未开赛计数或核验时效阈值触发，而非异常类别。",
-      "只读复核两项检查的 checked_at 与 beijing_time 的时间差（sources 约 2 小时 11 分、settlement 与判定时刻一致），确认 sources 快照时效是否在可接受窗口内。"
+    "read_only_review_items": [
+      "复核 supabase-settlement-publisher.yml 最近一次运行日志，确认 WARN 的具体判定规则与触发字段",
+      "核对 40 场已核验与 6 场未开赛的逐场快照，确认无陈旧或身份冲突",
+      "确认当前销售日与 sale_state 来源，判定在售闸门状态"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.802132,
-    "remaining_cny": 9.197868,
-    "calls": 166,
+    "spent_cny": 0.805748,
+    "remaining_cny": 9.194252,
+    "calls": 167,
     "exhausted": false,
-    "used_pct": 8.02
+    "used_pct": 8.06
   },
   "usage": {
-    "prompt_tokens": 519,
-    "completion_tokens": 659,
-    "total_tokens": 1178,
+    "prompt_tokens": 436,
+    "completion_tokens": 343,
+    "total_tokens": 779,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 519
+    "prompt_cache_miss_tokens": 436
   },
-  "cost_cny": 0.00631
+  "cost_cny": 0.003616
 }
