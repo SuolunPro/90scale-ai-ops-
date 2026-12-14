@@ -1,47 +1,47 @@
 {
-  "at": "2026-12-14T02:00:40Z",
+  "at": "2026-12-14T03:15:25Z",
   "verdict": "WARN",
-  "signature": "settlement",
+  "signature": "engine_fresh,settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "结算检查为 WARN，但明细显示已核验 40 场、未开赛 6 场，完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废、状态待核实均为 0；现有证据未显示生产故障。销售状态为 UNKNOWN，无法判断在售闸门影响。",
+    "summary": "生产仓库 SuolunPro/suolunpro.github.io 在 2026-12-14 11:15（北京时间）的只读诊断结论为 WARN。销售状态为 UNCONFIRMED，因此无法确认当前是否处于在售窗口；公开 main 快照时间为 2026-12-14T01:33:49Z，最近有证据的生产计划点为 2026-12-14T09:12:00+08:00，两者之间的新鲜度关系无法在销售状态未确认的情况下判定为故障。结算侧已核验 40 场，未开赛 6 场，其余各类异常计数均为 0，未见到期缺少核验、超时未结算或作废等生产故障证据。端点可达性与运行成功仅属过程信息，不构成恢复或故障结论。",
     "root_causes": [
       {
-        "cause": "结算检查状态为 WARN，但逐场明细未出现任何缺失、超时或身份冲突计数，WARN 触发条件未在证据中说明",
-        "evidence": "checks[0].status=WARN；detail 中完赛待核验 0、超时 0、到期缺少核验 0、延期 0、取消 0、腰斩 0、官方作废 0、状态待核实 0；已核验 40、未开赛 6"
+        "cause": "销售状态 UNCONFIRMED，无法判定公开 main 快照与最近生产计划点之间的新鲜度是否满足在售要求",
+        "evidence": "engine_fresh 检查：sale_state=UNCONFIRMED，公开 main 快照 2026-12-14T01:33:49Z，最近有证据的生产计划点 2026-12-14T09:12:00+08:00，receipt_at 2026-12-14T11:00:25.699408+08:00"
       },
       {
-        "cause": "销售状态未知，无法确认在售与防重闸门当前是否生效",
-        "evidence": "sale_state=UNKNOWN"
+        "cause": "结算侧存在 6 场未开赛，属正常赛程状态，不构成故障；其余异常计数均为 0",
+        "evidence": "settlement 检查：已核验 40 场，未开赛 6 场，比赛中 0 场，完赛待核验 0 场，超时 0 场，到期缺少核验 0 场，延期/取消/腰斩/作废/待核实均为 0，checked_at 2026-12-14T03:15:12Z"
       }
     ],
-    "customer_impact": "UNKNOWN：结算明细无异常计数，但 WARN 成因与销售状态均未确认，暂不能判定对客户可见影响。",
+    "customer_impact": "当前无证据表明客户侧出现缺失、陈旧或身份冲突；结算异常计数全为 0。由于销售状态未确认，无法判断客户是否处于可购买窗口，影响范围记为 UNKNOWN。",
     "escalate": false,
-    "read_only_review_items": [
-      "复核 supabase-settlement-publisher.yml 最近一次运行日志，确认 WARN 的具体判定规则与触发字段",
-      "核对 40 场已核验与 6 场未开赛的逐场快照，确认无陈旧或身份冲突",
-      "确认当前销售日与 sale_state 来源，判定在售闸门状态"
+    "readonly_review_items": [
+      "只读确认 2026-12-14 11:15 前后是否处于正式在售窗口，以判定 engine_fresh 的 WARN 是否需升级",
+      "只读比对公开 main 快照 2026-12-14T01:33:49Z 与最近生产计划点 2026-12-14T09:12:00+08:00 对应的同销售日正式站产物，确认是否存在缺失或陈旧",
+      "只读复核 6 场未开赛的赛程时间，确认其不属于到期缺少核验"
     ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.805748,
-    "remaining_cny": 9.194252,
-    "calls": 167,
+    "spent_cny": 0.811722,
+    "remaining_cny": 9.188278,
+    "calls": 168,
     "exhausted": false,
-    "used_pct": 8.06
+    "used_pct": 8.12
   },
   "usage": {
-    "prompt_tokens": 436,
-    "completion_tokens": 343,
-    "total_tokens": 779,
+    "prompt_tokens": 575,
+    "completion_tokens": 603,
+    "total_tokens": 1178,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 436
+    "prompt_cache_miss_tokens": 575
   },
-  "cost_cny": 0.003616
+  "cost_cny": 0.005974
 }
