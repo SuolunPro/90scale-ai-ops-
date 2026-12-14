@@ -1,42 +1,38 @@
 {
-  "at": "2026-12-14T20:15:31Z",
-  "verdict": "WARN",
+  "at": "2026-12-14T21:45:35Z",
+  "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "WARN：结算核验仅覆盖20场，其中6场状态待核实，销售状态为UNKNOWN；现有证据不足以确认生产故障，也不足以确认恢复。",
+    "summary": "FAIL：结算核验检查存在 2 场到期缺少核验、3 场状态待核实；销售状态为 UNKNOWN，无法确认是否影响在售。当前证据不足以判定生产故障根因。",
     "root_causes": [
       {
-        "cause": "结算核验存在状态待核实场次，且销售状态未知，无法据此判定生产异常或恢复",
-        "evidence": [
-          "settlement 检查为 WARN：已核验20场，状态待核实6场",
-          "sale_state 为 UNKNOWN",
-          "检查时间 2026-12-14T20:15:13Z，未提供同销售日公开 main 与正式站产物证据"
-        ]
+        "cause": "UNKNOWN：结算核验覆盖不完整，存在到期缺少核验与状态待核实场次",
+        "evidence": "settlement 检查 FAIL：已核验 21 场，到期缺少核验 2 场，状态待核实 3 场；未开赛 1 场，完赛待核验 0 场，确认为完赛且超时 0 场。证据仅显示核验状态缺口，未证明具体根因。"
       }
     ],
-    "customer_impact": "UNKNOWN：现有证据未显示已确认的完赛超时、到期缺少核验或身份冲突，但6场状态待核实且销售状态未知，无法确认对客户的实际影响。",
-    "escalate": "只读复核：核对6场状态待核实场次的逐场快照与身份映射；确认销售状态；如需恢复判定，补充同销售日公开 main 与正式站产物证据。补偿仅可通过正式生产 public-refresh-audit.yml 执行在售与防重闸门。"
+    "customer_impact": "UNKNOWN：sale_state 为 UNKNOWN，且缺少同销售日公开 main 与正式站产物证据，无法确认是否影响在售展示或结算结果；仅可确认结算核验存在缺口。",
+    "escalate": false
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.828318,
-    "remaining_cny": 9.171682,
-    "calls": 172,
+    "spent_cny": 0.83089,
+    "remaining_cny": 9.16911,
+    "calls": 173,
     "exhausted": false,
-    "used_pct": 8.28
+    "used_pct": 8.31
   },
   "usage": {
-    "prompt_tokens": 436,
-    "completion_tokens": 248,
-    "total_tokens": 684,
+    "prompt_tokens": 434,
+    "completion_tokens": 213,
+    "total_tokens": 647,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 436
+    "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.002856
+  "cost_cny": 0.002572
 }
