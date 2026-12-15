@@ -1,46 +1,42 @@
 {
-  "at": "2026-12-15T01:15:37Z",
+  "at": "2026-12-15T02:15:32Z",
   "verdict": "FAIL",
   "signature": "sources",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产只读诊断判定 FAIL：sources 检查失败，settlement 为 WARN。当前销售状态 OPEN，但证据仅显示正式快照与结算核验状态，未提供逐场快照、公开 main 与正式站同销售日产物对照，无法确认具体缺失、陈旧或身份冲突。",
+    "summary": "正式生产只读诊断判定 FAIL：sources 检查失败，settlement 为 WARN。当前销售状态 OPEN，但证据仅显示正式快照可达性与结算核验统计，未提供逐场快照、公开 main 与正式站同销售日产物对照，无法确认具体缺失、陈旧或身份冲突根因。",
     "root_causes": [
       {
-        "cause": "sources 检查 FAIL，正式快照来源状态异常；HTTP 可达性不能证明资料时效或完整性。",
-        "evidence": "checks.sources.status=FAIL，detail 说明“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准”，link 为 https://suolunpro.github.io/data/engine4/latest.json，checked_at=2026-12-14T18:54:32.867107+00:00。"
+        "cause": "sources 检查 FAIL，但现有证据仅记录正式快照链接与 HTTP 可达性，未提供逐场快照明细，无法区分数据缺失、陈旧或身份冲突。",
+        "evidence": "checks[id=sources].status=FAIL；detail 说明“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准”；link=https://suolunpro.github.io/data/engine4/latest.json；checked_at=2026-12-15T01:19:40.745276+00:00。端点可达不等于数据完整或新鲜。"
       },
       {
-        "cause": "结算核验存在 WARN，但当前字段显示未开赛 1 场且无超时、缺失核验或异常状态；WARN 的具体触发原因未在证据中说明。",
-        "evidence": "checks.settlement.status=WARN，detail 列出已核验 26 场、未开赛 1 场，其余超时/缺失核验/延期/取消/腰斩/作废/待核实均为 0；checked_at=2026-12-15T01:15:13Z。"
-      },
-      {
-        "cause": "根因未确认：缺少逐场快照、同销售日公开 main 与正式站产物证据，无法区分缺失、陈旧或身份冲突。",
-        "evidence": "现有 checks 仅提供 latest.json 链接与结算工作流链接，未提供逐场快照或公开 main/正式站产物对照证据。"
+        "cause": "settlement 为 WARN，存在未开赛 1 场；其余核验项为 0，尚不足以认定为生产故障。",
+        "evidence": "checks[id=settlement].status=WARN；detail 显示“已核验 26 场；未开赛 1 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场”；checked_at=2026-12-15T02:15:12Z。"
       }
     ],
-    "customer_impact": "当前销售状态为 OPEN，但 sources FAIL 可能影响正式站资料展示的完整性与时效性；结算 WARN 尚未显示已确认的超时或缺失核验，具体客户影响需结合逐场快照确认。",
-    "escalate": "建议只读复核：1）核对正式站 latest.json 与同销售日公开 main 产物是否一致；2）逐场比对快照，区分缺失、陈旧、身份冲突；3）复核 settlement WARN 的触发项。若需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测。"
+    "customer_impact": "当前销售状态为 OPEN，但 sources FAIL 可能影响正式站展示数据的完整性与时效性；现有证据不足以确认具体受影响场次、页面或用户可见错误。settlement WARN 仅显示 1 场未开赛，未显示超时、到期缺核验或状态待核实，暂不能据此认定结算故障。",
+    "escalate": "建议只读复核：1）核对 2026-12-15 同销售日公开 main 与正式站产物是否一致；2）拉取 latest.json 对应逐场快照，区分缺失、陈旧、身份冲突；3）复核未开赛 1 场的赛程状态与快照时间。若确认需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；不得触发私人引擎、恢复旧工作流、覆盖冻结预测、改算法、会员或赛果。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.844334,
-    "remaining_cny": 9.155666,
-    "calls": 176,
+    "spent_cny": 0.849872,
+    "remaining_cny": 9.150128,
+    "calls": 177,
     "exhausted": false,
-    "used_pct": 8.44
+    "used_pct": 8.5
   },
   "usage": {
     "prompt_tokens": 517,
-    "completion_tokens": 516,
-    "total_tokens": 1033,
+    "completion_tokens": 563,
+    "total_tokens": 1080,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 517
   },
-  "cost_cny": 0.005162
+  "cost_cny": 0.005538
 }
