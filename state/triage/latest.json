@@ -1,39 +1,38 @@
 {
-  "at": "2026-12-16T20:15:26Z",
-  "verdict": "WARN",
+  "at": "2026-12-16T21:30:30Z",
+  "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "生产只读诊断结论为 WARN，当前处于 WAITING_FOR_SALE（等待开售）。唯一检查项 settlement 显示已核验 4 场，但 4 场均为“状态待核实”，无已确认完赛超时、到期缺少核验、延期、取消、腰斩或官方作废。现有证据不足以判定生产故障；端点可达性与工作流运行成功均不能替代逐场快照核验。",
+    "summary": "FAIL 判定仅来自 settlement 检查：4 场中 1 场到期缺少核验、3 场状态待核实，且 sale_state 为 WAITING_FOR_SALE。现有证据不足以确认生产故障根因；端点可达性、运行成功或派发请求均不能替代逐场快照与同销售日公开 main/正式站产物证据。",
     "root_causes": [
       {
-        "cause": "4 场赛事状态待核实，settlement 检查无法完成最终归类",
-        "evidence": "checks[id=settlement].detail：已核验 4 场；状态待核实 4 场；其余完赛待核验、超时、到期缺少核验、延期、取消、腰斩、官方作废均为 0；checked_at=2026-12-16T20:15:13Z",
-        "confidence": "UNKNOWN"
+        "cause": "UNKNOWN：结算核验证据不完整，无法区分缺失、陈旧或身份冲突",
+        "evidence": "checks[id=settlement].detail 显示：已核验 4 场，到期缺少核验 1 场，状态待核实 3 场；未提供逐场快照、公开 main 与正式站产物对照证据。"
       }
     ],
-    "customer_impact": "当前为等待开售状态，未见已确认的完赛超时或到期缺少核验；4 场状态待核实可能影响结算展示的确定性，但证据不足以确认对用户造成实际影响。",
-    "escalate": "否。建议只读复核：逐场核对这 4 场赛事的官方状态快照与身份映射，确认“状态待核实”是数据尚未回填、快照陈旧还是身份冲突；在确认前不触发任何补偿或写入操作。若后续出现同销售日公开 main 与正式站产物不一致，再按正式生产 public-refresh-audit.yml 的在售与防重闸门评估。"
+    "customer_impact": "UNKNOWN：当前为 WAITING_FOR_SALE，且存在到期缺少核验与状态待核实场次；无法据此确认是否影响在售展示或客户可见结果。",
+    "escalate": "建议只读复核：1）按场次拉取最新逐场快照，核对到期缺少核验 1 场与状态待核实 3 场的比赛状态、开赛时间及身份字段；2）对照同销售日公开 main 与正式站产物，确认是否存在缺失、陈旧或身份冲突；3）确认是否满足正式生产 public-refresh-audit.yml 的在售与防重闸门条件。不得触发私人引擎、恢复旧工作流、覆盖冻结预测、改算法、会员或赛果。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.93226,
-    "remaining_cny": 9.06774,
-    "calls": 194,
+    "spent_cny": 0.935752,
+    "remaining_cny": 9.064248,
+    "calls": 195,
     "exhausted": false,
-    "used_pct": 9.32
+    "used_pct": 9.36
   },
   "usage": {
-    "prompt_tokens": 440,
-    "completion_tokens": 346,
-    "total_tokens": 786,
+    "prompt_tokens": 438,
+    "completion_tokens": 327,
+    "total_tokens": 765,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 440
+    "prompt_cache_miss_tokens": 438
   },
-  "cost_cny": 0.003648
+  "cost_cny": 0.003492
 }
