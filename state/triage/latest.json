@@ -1,44 +1,46 @@
 {
-  "at": "2026-12-17T06:15:30Z",
+  "at": "2026-12-17T16:15:34Z",
   "verdict": "WARN",
-  "signature": "self_heal,settlement,sources",
+  "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "生产状态 WARN：正式快照可达，结算核验无超时或缺失，但公开审计回执显示预测待发布且无恢复证据；当前证据不足以确认生产故障，需只读复核预测发布链路与快照时效。",
+    "summary": "WARN：结算检查仅显示已核验7场、未开赛16场，未发现完赛超时、到期缺核验或延期/取消/作废等异常；但 sale_state 为 UNKNOWN，且缺少逐场快照与正式站公开产物证据，无法确认生产故障或恢复状态。",
     "root_causes": [
       {
-        "cause": "预测发布待完成（prediction_pending），公开审计回执无恢复证据",
-        "evidence": "self_heal 检查：公开审计回执 1 份，恢复证据 0 项；publication_status=prediction_pending；receipt_at=2026-12-17T14:00:28.878161+08:00；snapshot_issues 为空。",
-        "confidence": "UNKNOWN"
+        "cause": "结算检查状态为 WARN，但明细中无超时、缺失核验或异常赛果计数，WARN 的具体触发条件未在证据中说明。",
+        "evidence": "checks[id=settlement].status=WARN；detail 显示已核验7场、未开赛16场，其余异常计数均为0；checked_at=2026-12-17T16:15:14Z。"
       },
       {
-        "cause": "资料时效仅以采集时间为准，HTTP 200 不代表数据新鲜",
-        "evidence": "sources 检查：统计来自正式快照，HTTP 可达性独立记录，资料时效以采集时间为准；checked_at=2026-12-17T05:18:31.156686+00:00。",
-        "confidence": "UNKNOWN"
+        "cause": "销售状态未知，无法判断当前是否处于在售、停售或其他正常状态。",
+        "evidence": "sale_state=UNKNOWN；beijing_time=2026-12-18 00:15:14。"
+      },
+      {
+        "cause": "缺少同销售日公开 main 与正式站产物证据，无法确认恢复或生产一致性。",
+        "evidence": "现有证据仅包含 settlement 检查及 GitHub Actions 链接，未提供公开 main 与正式站产物快照。"
       }
     ],
-    "customer_impact": "当前销售状态 OPEN；已核验 8 场、未开赛 8 场，无完赛超时、到期缺少核验、延期、取消、腰斩或官方作废。若 prediction_pending 持续，用户可能看到预测未更新或快照陈旧；现有证据未显示已发生错误销售或结算错误。",
-    "escalate": "建议只读复核：1）核对 2026-12-17 同销售日公开 main 与正式站产物是否一致；2）核查 prediction_pending 对应的预测发布链路及快照采集时间；3）确认是否需要由正式生产 public-refresh-audit.yml 执行在售与防重闸门。不得触发私人引擎、恢复旧工作流、覆盖冻结预测或改动算法、会员、赛果。"
+    "customer_impact": "UNKNOWN：现有证据未显示已完赛超时、到期缺核验或异常赛果，但销售状态与正式站产物未确认，无法判断用户可见影响。",
+    "escalate": "只读复核项：1）核实 settlement WARN 的具体触发规则及逐场快照；2）确认 sale_state 及在售/停售状态；3）比对同销售日公开 main 与正式站产物。若需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测、不改算法、会员或赛果。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 0.982766,
-    "remaining_cny": 9.017234,
-    "calls": 204,
+    "spent_cny": 0.98695,
+    "remaining_cny": 9.01305,
+    "calls": 205,
     "exhausted": false,
-    "used_pct": 9.83
+    "used_pct": 9.87
   },
   "usage": {
-    "prompt_tokens": 629,
-    "completion_tokens": 403,
-    "total_tokens": 1032,
+    "prompt_tokens": 436,
+    "completion_tokens": 414,
+    "total_tokens": 850,
     "prompt_tokens_details": {
-      "cached_tokens": 0
+      "cached_tokens": 128
     },
-    "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 629
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 308
   },
-  "cost_cny": 0.004482
+  "cost_cny": 0.004184
 }
