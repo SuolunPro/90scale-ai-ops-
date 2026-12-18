@@ -1,42 +1,42 @@
 {
-  "at": "2026-12-18T05:15:40Z",
+  "at": "2026-12-18T16:00:38Z",
   "verdict": "WARN",
-  "signature": "self_heal,settlement,sources",
+  "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "正式生产 SuolunPro/suolunpro.github.io 在售（OPEN），整体判定 WARN。三项检查均为 WARN：来源快照可达但时效以采集时间为准；结算核验 15 场、未开赛 8 场，无超时/到期缺核验/延期/取消/腰斩/作废/状态待核实；公开审计回执 1 份但恢复证据 0 项，发布状态为 prediction_pending。端点 HTTP 200 仅说明可达，现有证据不足以确认生产故障，根因未确认。",
+    "summary": "WARN：结算检查仅显示已核验9场、未开赛25场，未发现完赛超时、到期缺核验或异常赛果；但 sale_state 为 UNKNOWN，且缺少逐场快照与正式站公开产物证据，无法确认生产故障或恢复状态。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：来源与结算检查均为 WARN，但未提供逐场快照的缺失、陈旧或身份冲突明细，无法区分正常在售/未开赛状态与数据时效问题。",
-        "evidence": "sources 检查 detail 仅说明“统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准”，link 为 https://suolunpro.github.io/data/engine4/latest.json，checked_at 2026-12-18T04:33:29.218609+00:00；settlement 检查显示已核验 15 场、未开赛 8 场，其余异常类别均为 0。"
+        "cause": "结算检查为 WARN，但明细中无超时、缺失核验或异常赛果，WARN 的具体触发条件未在证据中说明。",
+        "evidence": "checks[id=settlement].status=WARN；detail 显示已核验9场、未开赛25场，完赛待核验0、超时0、到期缺少核验0、延期/取消/腰斩/作废/状态待核实均为0。"
       },
       {
-        "cause": "UNKNOWN：self_heal 显示公开审计回执 1 份、恢复证据 0 项，publication_status 为 prediction_pending；运行成功与派发请求仅为过程，缺少同销售日公开 main 与正式站产物证据，不能判定为已恢复或生产故障。",
-        "evidence": "self_heal 检查 detail 为“公开审计回执 1 份，恢复证据 0 项”，link 为 https://github.com/SuolunPro/suolunpro.github.io/actions/runs/50228817428，receipt_at 2026-12-18T13:00:25.553001+08:00，publication_status 为 prediction_pending，snapshot_issues 为空。"
+        "cause": "销售状态未知，无法判断当前是否处于在售、停售或延期未完赛等正常状态。",
+        "evidence": "sale_state=UNKNOWN；仅有 settlement 一项检查，未提供销售日公开 main 与正式站产物证据。"
       }
     ],
-    "customer_impact": "当前在售状态 OPEN；结算侧无超时、到期缺核验、延期、取消、腰斩、官方作废或状态待核实记录，未开赛 8 场属正常在售范围。来源时效与发布状态为 WARN，可能影响公开快照的时效性展示，但现有证据不足以确认对客户造成生产故障或错误结算影响。",
-    "escalate": "无需升级为生产故障。建议只读复核：1）核对 latest.json 逐场快照的采集时间、缺失与身份冲突；2）核对公开审计回执对应运行是否产生同销售日公开 main 与正式站产物证据；3）如后续需补偿，唯一入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测、不改算法、会员或赛果。"
+    "customer_impact": "UNKNOWN：现有证据未显示已完赛场次结算超时或缺失核验，但无法确认销售状态及正式站产物是否与公开 main 同销售日一致，因此不能判定用户可见影响。",
+    "escalate": "只读复核项：1）核对 settlement WARN 的触发规则及逐场快照，确认是否存在缺失、陈旧或身份冲突；2）确认 sale_state 未知原因及当前销售日；3）比对同销售日公开 main 与正式站产物。若需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门，不触发私人引擎、不恢复旧工作流、不覆盖冻结预测、不改算法、会员或赛果。"
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 1.041224,
-    "remaining_cny": 8.958776,
-    "calls": 216,
+    "spent_cny": 1.0452,
+    "remaining_cny": 8.9548,
+    "calls": 217,
     "exhausted": false,
-    "used_pct": 10.41
+    "used_pct": 10.45
   },
   "usage": {
-    "prompt_tokens": 629,
-    "completion_tokens": 644,
-    "total_tokens": 1273,
+    "prompt_tokens": 436,
+    "completion_tokens": 388,
+    "total_tokens": 824,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 629
+    "prompt_cache_miss_tokens": 436
   },
-  "cost_cny": 0.00641
+  "cost_cny": 0.003976
 }
