@@ -1,38 +1,49 @@
 {
-  "at": "2026-12-19T22:45:45Z",
+  "at": "2026-12-19T23:30:47Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "FAIL 判定仅由 settlement 检查触发：26 场中 15 场未开赛、1 场到期缺少核验，其余类别均为 0。该证据不足以确认生产故障根因；到期缺少核验可能涉及核验链路或数据状态，需只读复核。",
+    "summary": "FAIL 仅由 settlement 检查触发：26 场已核验中，15 场未开赛、0 场比赛中、0 场完赛待核验、0 场确认完赛且超时，但存在 1 场“到期缺少核验”。该缺口属于逐场快照中的核验缺失，尚不能据此判定生产故障；销售状态为 UNKNOWN，且缺少同销售日公开 main 与正式站产物证据，无法确认客户影响或恢复状态。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：到期缺少核验 1 场，但现有证据未给出该场身份、到期时间、核验来源及失败环节，无法确认根因。",
-        "evidence": "checks[id=settlement].detail：已核验 26 场；未开赛 15 场；到期缺少核验 1 场；其余完赛待核验、超时、延期、取消、腰斩、官方作废、状态待核实均为 0；checked_at=2026-12-19T22:45:17Z。"
+        "cause": "结算核验覆盖不完整：1 场到期但缺少核验记录，导致 settlement 检查 FAIL。",
+        "evidence": "checks[id=settlement].detail 显示“已核验 26 场；未开赛 15 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 1 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 0 场”。",
+        "status": "UNKNOWN"
+      },
+      {
+        "cause": "销售状态与正式站产物证据不足，无法判断该核验缺口是否影响在售或客户可见结果。",
+        "evidence": "顶层 sale_state=UNKNOWN；本次证据仅含 settlement 检查及工作流链接，未提供同销售日公开 main 与正式站产物证据。",
+        "status": "UNKNOWN"
       }
     ],
-    "customer_impact": "UNKNOWN：仅能确认存在 1 场到期缺少核验；无法从现有证据判断是否影响公开赛果展示、会员可见内容或销售日产物。端点可达性未被该检查证明为故障。",
-    "escalate": false
+    "customer_impact": "UNKNOWN。当前证据只表明 1 场到期缺少核验，未显示完赛超时、比赛中异常或正式站产物异常；无法确认是否影响客户可见赛果或在售状态。",
+    "escalate": false,
+    "readonly_review_items": [
+      "只读复核该 1 场“到期缺少核验”的逐场快照：确认其赛程状态、到期时间、是否存在身份冲突或仅核验记录缺失。",
+      "只读核对同销售日公开 main 与正式站产物，确认是否存在客户可见缺失、陈旧或身份冲突。",
+      "只读确认 sale_state 为何为 UNKNOWN，并核对在售与防重闸门当前状态；不得触发私人引擎、恢复旧工作流或覆盖冻结预测。"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 1.145424,
-    "remaining_cny": 8.854576,
-    "calls": 239,
+    "spent_cny": 1.150164,
+    "remaining_cny": 8.849836,
+    "calls": 240,
     "exhausted": false,
-    "used_pct": 11.45
+    "used_pct": 11.5
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 250,
-    "total_tokens": 684,
+    "completion_tokens": 484,
+    "total_tokens": 918,
     "prompt_tokens_details": {
-      "cached_tokens": 128
+      "cached_tokens": 0
     },
-    "prompt_cache_hit_tokens": 128,
-    "prompt_cache_miss_tokens": 306
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.002868
+  "cost_cny": 0.00474
 }
