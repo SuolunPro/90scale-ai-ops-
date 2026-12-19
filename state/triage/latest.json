@@ -1,42 +1,48 @@
 {
-  "at": "2026-12-19T21:45:49Z",
+  "at": "2026-12-19T22:15:51Z",
   "verdict": "FAIL",
-  "signature": "settlement",
+  "signature": "pool_coverage,settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "FAIL 仅来自 settlement 检查：25 场已核验中，15 场未开赛、2 场到期缺少核验，其余分类均为 0；sale_state 为 UNKNOWN。现有证据只能确认存在到期未核验场次，无法确认是否属于生产故障、是否影响在售或客户可见结果。",
+    "summary": "FAIL：正式站 2026-12-20 场次覆盖为 0 且存在赛号差异/重复/乱序，结算侧另有 1 场到期缺少核验；但 sale_state 为 UNKNOWN、体彩官方名单待确认，且缺少逐场快照与同销售日公开 main/正式站产物证据，无法确认生产故障根因。",
     "root_causes": [
       {
-        "cause": "到期缺少核验 2 场，导致 settlement 检查 FAIL；具体缺失原因未在证据中给出。",
-        "evidence": "checks[id=settlement].detail：已核验 25 场；未开赛 15 场；到期缺少核验 2 场；其余完赛超时、延期、取消、腰斩、官方作废、状态待核实均为 0。checked_at=2026-12-19T21:45:14Z。"
+        "cause": "UNKNOWN：正式站当日场次覆盖为 0，但官方名单未确认，无法区分真实无在售场次、抓取/发布缺失或身份冲突。",
+        "evidence": "pool_coverage=FAIL：2026-12-20 正式站 0 场、待预测 0 场、已取证在售赛号 0 个，存在赛号差异、重复或乱序，体彩官方名单待确认；sale_state=UNKNOWN。"
       },
       {
-        "cause": "UNKNOWN：sale_state 未确定，且缺少逐场快照、公开 main 与正式站产物证据，无法区分缺失、陈旧或身份冲突，也无法确认是否触发在售与防重闸门。",
-        "evidence": "顶层 sale_state=UNKNOWN；checks 仅含 settlement 一项，link 指向 supabase-settlement-publisher.yml；未提供逐场快照或正式站产物证据。"
+        "cause": "UNKNOWN：结算检查存在 1 场到期缺少核验，但未提供该场赛号、开赛时间、官方状态及逐场快照，无法判定是核验缺失、状态陈旧还是正常延期/未完赛。",
+        "evidence": "settlement=FAIL：已核验 26 场、未开赛 15 场、到期缺少核验 1 场、延期 0 场、取消 0 场、状态待核实 0 场；checked_at=2026-12-19T22:15:18Z。"
       }
     ],
-    "customer_impact": "UNKNOWN。2 场到期缺少核验可能影响相关场次的结算状态展示，但证据未说明这些场次是否在售、是否已对客户可见，或是否造成错误结果；不得据此推断会员、赛果或算法异常。",
-    "escalate": "建议只读复核：由正式生产 public-refresh-audit.yml 的既有在售与防重闸门核验这 2 场的逐场快照、公开 main 与正式站产物是否一致，并确认 sale_state；在证据补齐前不触发私人引擎、不恢复旧工作流、不覆盖冻结预测、不改算法、会员或赛果。"
+    "customer_impact": "若当日确有在售场次，用户可能看到正式站 0 场或赛号异常，且 1 场到期结果未完成核验；当前证据不足以确认是否影响真实在售用户。",
+    "escalate": false,
+    "readonly_review_items": [
+      "只读核对体彩官方 2026-12-20 名单与正式站公开产物，逐场比对赛号、顺序、重复及缺失。",
+      "只读定位 settlement 中“到期缺少核验 1 场”的赛号、开赛时间、官方状态与最近快照。",
+      "只读确认同销售日公开 main 与正式站产物是否一致，以判断是否存在发布缺失或身份冲突。",
+      "如确认存在在售缺口，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门；不触发私人引擎、不恢复旧工作流、不覆盖冻结预测。"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 1.137302,
-    "remaining_cny": 8.862698,
-    "calls": 237,
+    "spent_cny": 1.142556,
+    "remaining_cny": 8.857444,
+    "calls": 238,
     "exhausted": false,
-    "used_pct": 11.37
+    "used_pct": 11.43
   },
   "usage": {
-    "prompt_tokens": 434,
-    "completion_tokens": 421,
-    "total_tokens": 855,
+    "prompt_tokens": 539,
+    "completion_tokens": 522,
+    "total_tokens": 1061,
     "prompt_tokens_details": {
-      "cached_tokens": 128
+      "cached_tokens": 0
     },
-    "prompt_cache_hit_tokens": 128,
-    "prompt_cache_miss_tokens": 306
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 539
   },
-  "cost_cny": 0.004236
+  "cost_cny": 0.005254
 }
