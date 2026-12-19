@@ -1,46 +1,48 @@
 {
-  "at": "2026-12-19T18:15:40Z",
+  "at": "2026-12-19T19:15:39Z",
   "verdict": "FAIL",
   "signature": "settlement",
   "model": "deepseek-chat",
   "status": "ok",
   "triage": {
-    "summary": "FAIL 仅来自 settlement 检查：21 场中 1 场到期缺少核验、4 场状态待核实；未开赛 16 场、无确认为完赛且超时场次。sale_state 为 UNKNOWN，无法判断是否影响在售；现有证据不足以确认生产故障根因。",
+    "summary": "FAIL 仅来自 settlement 检查：22 场中 1 场到期缺少核验、3 场状态待核实，其余 16 场未开赛、0 场确认完赛超时。sale_state 为 UNKNOWN，无法确认是否在售；现有证据不足以判定生产故障或客户影响。",
     "root_causes": [
       {
-        "cause": "UNKNOWN：到期缺少核验 1 场，但未提供该场身份、开赛时间、官方赛果或逐场快照，无法确认是核验链路缺失、数据陈旧还是身份冲突。",
-        "evidence": "settlement FAIL：已核验 21 场；到期缺少核验 1 场；状态待核实 4 场；checked_at=2026-12-19T18:15:25Z"
+        "cause": "到期缺少核验 1 场，且 3 场状态待核实，导致 settlement 检查 FAIL",
+        "evidence": "checks[id=settlement].detail：已核验 22 场；未开赛 16 场；到期缺少核验 1 场；状态待核实 3 场；确认为完赛且超时 0 场；checked_at=2026-12-19T19:15:16Z"
       },
       {
-        "cause": "UNKNOWN：4 场状态待核实，缺少逐场快照与官方状态对照，无法区分正常延期/未完赛与生产核验异常。",
-        "evidence": "settlement FAIL：状态待核实 4 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场"
-      },
-      {
-        "cause": "UNKNOWN：sale_state=UNKNOWN，缺少同销售日公开 main 与正式站产物证据，无法判断是否影响在售或需补偿。",
-        "evidence": "verdict=FAIL；sale_state=UNKNOWN；production_repo=SuolunPro/suolunpro.github.io"
+        "cause": "销售状态未知，无法判断上述核验缺口是否影响在售场次或客户可见结果",
+        "evidence": "sale_state=UNKNOWN；verdict=FAIL；beijing_time=2026-12-20 03:15:16"
       }
     ],
-    "customer_impact": "UNKNOWN：当前仅有 settlement 检查失败，未提供正式站公开产物、在售状态或用户可见页面证据；不能确认客户影响，也不能据此认定生产故障。",
-    "escalate": "建议只读复核：1）列出到期缺少核验的 1 场及 4 场状态待核实场次的逐场快照、官方状态与身份字段；2）核对同销售日公开 main 与正式站产物是否一致；3）确认 sale_state 来源。若复核确认在售受影响，唯一补偿入口为正式生产 public-refresh-audit.yml，由其执行在售与防重闸门；不得触发私人引擎、恢复旧工作流、覆盖冻结预测、改算法、会员或赛果。"
+    "customer_impact": "UNKNOWN。未发现确认完赛且超时的场次，但 1 场到期缺少核验、3 场状态待核实；在 sale_state 未知的情况下，无法确认是否影响客户可见赛果或销售。",
+    "escalate": false,
+    "readonly_review_items": [
+      "只读复核 settlement 检查中 1 场到期缺少核验的具体场次、到期时间与缺失的核验证据",
+      "只读复核 3 场状态待核实场次的逐场快照，区分缺失、陈旧与身份冲突",
+      "只读确认 sale_state 为 UNKNOWN 的原因，并核对同销售日公开 main 与正式站产物是否存在可验证证据",
+      "若后续确认需补偿，仅通过正式生产 public-refresh-audit.yml 执行在售与防重闸门；不得触发私人引擎、恢复旧工作流、覆盖冻结预测、改算法、会员或赛果"
+    ]
   },
   "budget": {
     "month": "2026-12",
     "cap_cny": 10.0,
-    "spent_cny": 1.115342,
-    "remaining_cny": 8.884658,
-    "calls": 232,
+    "spent_cny": 1.119666,
+    "remaining_cny": 8.880334,
+    "calls": 233,
     "exhausted": false,
-    "used_pct": 11.15
+    "used_pct": 11.2
   },
   "usage": {
     "prompt_tokens": 434,
-    "completion_tokens": 485,
-    "total_tokens": 919,
+    "completion_tokens": 432,
+    "total_tokens": 866,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "prompt_cache_hit_tokens": 0,
     "prompt_cache_miss_tokens": 434
   },
-  "cost_cny": 0.004748
+  "cost_cny": 0.004324
 }
