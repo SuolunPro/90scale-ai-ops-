@@ -1,48 +1,48 @@
-# 九十刻度4.0 AI运维日报｜2026-12-30 05:52:40 北京时间
+# 九十刻度4.0 AI运维日报｜2026-12-31 05:30:11 北京时间
 
-**UNKNOWN** · 当前故障 无明确故障 · 风险 无
+**FAIL** · 当前故障 settlement · 风险 无
 
 | 项目 | 状态 | 最新证据时间（北京时间） | 结果 |
 | --- | --- | --- | --- |
-| 公开主引擎 | UNKNOWN | 2026-12-30 05:52:40 | 今日 3 次，成功 3、失败 0、取消 0、运行或排队 0。最近成功结束 2026-12-29T17:57:39Z [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/runs/52580067669) |
-| 在售预测刷新 | UNKNOWN | 2026-12-30 00:49:34 | 销售窗口 UNKNOWN，公开 main 快照 2026-12-29T16:49:34Z，最近有证据的生产计划点 未知 [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/public-refresh-audit.yml) |
-| 赛事池完整性 | UNKNOWN | 未知 | 2026-12-30 正式站 8 场，待预测 0 场，已取证在售赛号 0 个，体彩官方名单待确认 [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/public-refresh-audit.yml) |
-| 逐场采集与匹配 | PASS | 2026-12-30 00:49:34 | 统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。 [证据](https://suolunpro.github.io/data/engine4/latest.json) |
-| 独立赛果核验及异常赛事 | UNKNOWN | 2026-12-30 05:52:40 | 已核验 16 场；未开赛 8 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 0 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 4 场 [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/supabase-settlement-publisher.yml) |
-| 公开 main 与正式站发布 | PASS | 2026-12-30 05:52:40 | latest 一致；sales/2026-12-30 一致 [证据](https://suolunpro.github.io/data/engine4/latest.json) |
+| 公开主引擎 | UNKNOWN | 2026-12-31 05:30:11 | 今日 2 次，成功 2、失败 0、取消 0、运行或排队 0。最近成功结束 2026-12-30T17:40:03Z [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/runs/52804531285) |
+| 在售预测刷新 | UNKNOWN | 2026-12-31 00:02:54 | 销售窗口 UNKNOWN，公开 main 快照 2026-12-30T16:02:54Z，最近有证据的生产计划点 未知 [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/public-refresh-audit.yml) |
+| 赛事池完整性 | UNKNOWN | 未知 | 2026-12-31 正式站 1 场，待预测 0 场，已取证在售赛号 0 个，体彩官方名单待确认 [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/public-refresh-audit.yml) |
+| 逐场采集与匹配 | PASS | 2026-12-31 00:02:54 | 统计来自正式快照。HTTP 可达性独立记录，资料时效以采集时间为准。 [证据](https://suolunpro.github.io/data/engine4/latest.json) |
+| 独立赛果核验及异常赛事 | FAIL | 2026-12-31 05:30:11 | 已核验 17 场；未开赛 1 场；比赛中 0 场；完赛待核验 0 场；确认为完赛且超时 0 场；到期缺少核验 5 场；延期 0 场；取消 0 场；腰斩 0 场；官方作废 0 场；状态待核实 3 场 [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/supabase-settlement-publisher.yml) |
+| 公开 main 与正式站发布 | PASS | 2026-12-31 05:30:11 | latest 一致；sales/2026-12-31 一致 [证据](https://suolunpro.github.io/data/engine4/latest.json) |
 | 公开自检自愈 | UNKNOWN | 未知 | 公开审计回执 0 份，恢复证据 0 项 [证据](https://github.com/SuolunPro/suolunpro.github.io/actions/workflows/public-refresh-audit.yml) |
 | 旧独立复核归档 | RETIRED | 未知 | 旧日期文件仅供历史查阅，正式赛果沿用独立结算发布器 |
 | 三核及试验引擎 | RETIRED | 未知 | 研究和影子产物不参与正式预测可用性判定 |
-| 公开 FotMob 情报影子采集 | SKIP | 2026-12-30 04:45:45 | 影子产物 8 场，逐场状态 {'failed': 8}。 [证据](https://github.com/SuolunPro/suolunpro.github.io/blob/main/data/engine4/intelligence/2026-12-30.json) |
-| 双AI工单 | PASS | 2026-12-30 05:52:40 | 待领取 0，处理中 0，累计完成 5。按当前故障建单。 [证据](https://github.com/SuolunPro/90scale-ai-ops-/tree/main/tasks) |
-| 私人仓库残留运行与额度 | SKIP | 2026-12-30 05:52:40 | 今日 2 条运行记录，其中跳过 0 条。实际计费分钟待账单核实。 [证据](https://github.com/SuolunPro/90scale-engine/actions) |
-| 上游端点可达性 | UNKNOWN | 2026-12-30 05:52:40 | 以下仅为巡检节点的 HTTP 响应，实际采集以逐场正式数据为准。 |
+| 公开 FotMob 情报影子采集 | SKIP | 2026-12-31 03:27:57 | 影子产物 1 场，逐场状态 {'failed': 1}。 [证据](https://github.com/SuolunPro/suolunpro.github.io/blob/main/data/engine4/intelligence/2026-12-31.json) |
+| 双AI工单 | PASS | 2026-12-31 05:30:11 | 待领取 0，处理中 0，累计完成 5。按当前故障建单。 [证据](https://github.com/SuolunPro/90scale-ai-ops-/tree/main/tasks) |
+| 私人仓库残留运行与额度 | SKIP | 2026-12-31 05:30:11 | 今日 1 条运行记录，其中跳过 0 条。实际计费分钟待账单核实。 [证据](https://github.com/SuolunPro/90scale-engine/actions) |
+| 上游端点可达性 | UNKNOWN | 2026-12-31 05:30:11 | 以下仅为巡检节点的 HTTP 响应，实际采集以逐场正式数据为准。 |
 
 ## 逐场覆盖
 
 | 字段 | 可用 / 总数 | 缺失 | 陈旧 | 身份冲突 | 待核验或无效 |
 | --- | --- | --- | --- | --- | --- |
-| 体彩普通SP | 8/8 (100.0%) | 0 | 0 | 0 | 0 |
-| 体彩让球SP | 8/8 (100.0%) | 0 | 0 | 0 | 0 |
-| William Hill | 0/8 (0.0%) | 0 | 8 | 0 | 0 |
-| 澳门亚盘及水位 | 0/8 (0.0%) | 0 | 8 | 0 | 0 |
-| 澳门大小球及水位 | 0/8 (0.0%) | 0 | 8 | 0 | 0 |
-| 必发指数 | 0/8 (0.0%) | 8 | 0 | 0 | 0 |
-| FotMob赛事匹配 | 0/8 (0.0%) | 8 | 0 | 0 | 0 |
-| FotMob xG | 0/8 (0.0%) | 8 | 0 | 0 | 0 |
-| 赛事身份核验 | 0/8 (0.0%) | 0 | 0 | 0 | 8 |
+| 体彩普通SP | 1/1 (100.0%) | 0 | 0 | 0 | 0 |
+| 体彩让球SP | 1/1 (100.0%) | 0 | 0 | 0 | 0 |
+| William Hill | 0/1 (0.0%) | 0 | 1 | 0 | 0 |
+| 澳门亚盘及水位 | 0/1 (0.0%) | 0 | 1 | 0 | 0 |
+| 澳门大小球及水位 | 0/1 (0.0%) | 0 | 1 | 0 | 0 |
+| 必发指数 | 0/1 (0.0%) | 1 | 0 | 0 | 0 |
+| FotMob赛事匹配 | 0/1 (0.0%) | 1 | 0 | 0 | 0 |
+| FotMob xG | 0/1 (0.0%) | 1 | 0 | 0 | 0 |
+| 赛事身份核验 | 0/1 (0.0%) | 0 | 0 | 0 | 1 |
 
 必发赛号（销售日 / 编号）
 
-- 缺失 2026-12-30 / 001、2026-12-30 / 002、2026-12-30 / 003、2026-12-30 / 004、2026-12-30 / 005、2026-12-30 / 006、2026-12-30 / 007、2026-12-30 / 008
+- 缺失 2026-12-31 / 001
 
 ## 上游端点探测
 
-- 体彩官方接口 · HTTP 567 · 1850 ms
-- 球来了镜像 · HTTP 200 · 1946 ms
-- FotMob · HTTP 403 · 124 ms
-- 澳客竞彩 · HTTP 405 · 1030 ms
+- 体彩官方接口 · HTTP 567 · 1827 ms
+- 球来了镜像 · HTTP 200 · 1702 ms
+- FotMob · HTTP 403 · 92 ms
+- 澳客竞彩 · HTTP 405 · 972 ms
 
-- 赛事状态待核实 · 2026-12-29 / 013、2026-12-29 / 014、2026-12-29 / 015、2026-12-29 / 016
+- 赛事状态待核实 · 2026-12-30 / 007、2026-12-30 / 008、2026-12-30 / 009
 
 DeepSeek 账本估算 · 当日 ¥0.000000（0 次） · 当月 ¥1.150164（240 次） · 内部预算 ¥10.00。账本记录截至 2026-12-20 07:30:50。
